@@ -2318,9 +2318,6 @@ export default abstract class Pokemon extends Phaser.GameObjects.Container {
       console.warn(`[ABILITY GUARD] Unknown ability ID ${abilityId}, falling back to NONE`);
       return allAbilities[Abilities.NONE];
     }
-    if (this.turnData?.ignoreAbilities && ability.isIgnorable) {
-      return allAbilities[Abilities.NONE];
-    }
     return ability;
   }
   getPassiveAbility(): Ability {
@@ -3442,6 +3439,9 @@ export default abstract class Pokemon extends Phaser.GameObjects.Container {
     if (ignoreResistance.value && typeMultiplier > 0 && typeMultiplier < 1) {
       typeMultiplier = 1;
     }
+    if (source.turnData?.ignoreImmunities && typeMultiplier === 0) {
+      typeMultiplier = 1;
+    }
     if (source.turnData?.ignoreTypeResistances && typeMultiplier > 0 && typeMultiplier < 1) {
       typeMultiplier = 1;
     }
@@ -3449,7 +3449,7 @@ export default abstract class Pokemon extends Phaser.GameObjects.Container {
       typeMultiplier = Math.max(typeMultiplier, 2);
     }
 
-    if (source.summonData?.pendingTypeResist && this.isOfType(source.summonData.pendingTypeResist) && typeMultiplier > 0) {
+    if (source.summonData?.pendingTypeResist !== undefined && this.isOfType(source.summonData.pendingTypeResist) && typeMultiplier > 0) {
       typeMultiplier = 2;
       source.summonData.pendingTypeResist = undefined;
     }
@@ -3546,7 +3546,7 @@ export default abstract class Pokemon extends Phaser.GameObjects.Container {
         } else if (source.turnData?.useDefenseStat) {
           atkStat = Stat.DEF;
         } else if (source.turnData?.useHigherOffenseStat) {
-          atkStat = source.summonData.battleStats[BattleStat.ATK] >= source.summonData.battleStats[BattleStat.SPATK] ? Stat.ATK : Stat.SPATK;
+          atkStat = source.getBattleStat(Stat.ATK, this) >= source.getBattleStat(Stat.SPATK, this) ? Stat.ATK : Stat.SPATK;
         } else if (source.turnData?.useFoeAttackStat) {
           atkStat = Stat.ATK;
         }
@@ -4556,6 +4556,23 @@ export default abstract class Pokemon extends Phaser.GameObjects.Container {
     }
   }
 
+  /** Clears what "before the attack" move effects set, so they only count for the hit they were made for. */
+  clearAttackModifiers(): void {
+    const { turnData, summonData } = this;
+    turnData.ignoreDefenses = undefined;
+    turnData.ignoreTypeResistances = undefined;
+    turnData.ignoreDefensiveStages = undefined;
+    turnData.ignoreSpDefOnly = undefined;
+    turnData.ignoreImmunities = undefined;
+    turnData.noWakeOnHit = undefined;
+    turnData.useDefenseStat = undefined;
+    turnData.useFoeLowerDefense = undefined;
+    turnData.useFoeAttackStat = undefined;
+    turnData.useHigherOffenseStat = undefined;
+    turnData.attackStat = undefined;
+    turnData.forceSuperEffective = undefined;
+    summonData.pendingTypeResist = undefined;
+  }
   resetTurnData(): void {
     this.turnData = new PokemonTurnData();
   }
@@ -7089,8 +7106,6 @@ export class PokemonTurnData {
   public rapidFirePriorityProc?: boolean;
   public landstarPriorityProc?: boolean;
   public fogBodyMissProcdThisMove?: boolean;
-  public ignoreAbilities?: boolean;
-  public bypassProtect?: boolean;
   public ignoreDefenses?: boolean;
   public ignoreTypeResistances?: boolean;
   public ignoreDefensiveStages?: boolean;

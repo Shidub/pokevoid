@@ -151,11 +151,16 @@ export class MoveEffectPhase extends PokemonPhase {
           } else {
             target.turnData.subHitThisMove = false;
             try {
+              user.clearAttackModifiers();
+              applyFilteredMoveAttrs((attr: MoveAttr) => attr instanceof MoveEffectAttr && attr.trigger === MoveEffectTrigger.PRE_ATTACK
+                && (!attr.firstHitOnly || firstHit), user, target, move);
               hitResult = target.apply(user, move);
             } catch (err) {
               console.error(`[MOVE-EFFECT ERROR] target.apply ${move?.id}:`, err);
               this.stopMultiHit(target);
               hitResult = HitResult.FAIL;
+            } finally {
+              user.clearAttackModifiers();
             }
           }
           const dealsDamage = [

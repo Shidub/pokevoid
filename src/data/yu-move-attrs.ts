@@ -3402,21 +3402,19 @@ export class BypassAbilityAttr extends MoveEffectAttr {
     super(true, MoveEffectTrigger.PRE_ATTACK);
   }
   apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
-    user.turnData.ignoreAbilities = true;
+    user.scene.arena.setIgnoreAbilities();
     return true;
   }
 }
 
-export class BypassProtectAttr extends MoveEffectAttr {
+export class BypassProtectAttr extends MoveAttr {
   private gate?: YuGateFunc;
   constructor(gate?: YuGateFunc) {
-    super(true, MoveEffectTrigger.PRE_ATTACK);
+    super(true);
     this.gate = gate;
   }
-  apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
-    if (this.gate && !this.gate(user, target, move)) return false;
-    user.turnData.bypassProtect = true;
-    return true;
+  bypassesProtect(user: Pokemon, target: Pokemon, move: Move): boolean {
+    return !this.gate || this.gate(user, target, move);
   }
 }
 
@@ -3569,7 +3567,7 @@ export class GatedConsumeUserBerryAttr extends ConsumeUserBerryAttr {
 export class CopyFoeStatStagesAttr extends MoveEffectAttr {
   private gate?: YuGateFunc;
   constructor(gate?: YuGateFunc) {
-    super(true, MoveEffectTrigger.PRE_ATTACK);
+    super(true, MoveEffectTrigger.PRE_ATTACK, true);
     this.gate = gate;
   }
   apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
@@ -4504,7 +4502,9 @@ export class HighestBoostedStatAtkAttr extends MoveEffectAttr {
         best = stat;
       }
     }
-    user.turnData.attackStat = best;
+    if (bestVal > 0) {
+      user.turnData.attackStat = best;
+    }
     return true;
   }
 }
@@ -4547,7 +4547,9 @@ export class HighestStageVariableDamageAttr extends MoveEffectAttr {
     for (const s of stats) {
       if (user.summonData.battleStats[s] > bestVal) { bestVal = user.summonData.battleStats[s]; best = s; }
     }
-    user.turnData.attackStat = best;
+    if (bestVal > 0) {
+      user.turnData.attackStat = best;
+    }
     return true;
   }
 }
@@ -4586,7 +4588,7 @@ export class IgnoreAllDefensesResistAbilitiesAttr extends MoveEffectAttr {
   apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
     if (this.gate && !this.gate(user, target, move)) return false;
     user.turnData.ignoreDefenses = true;
-    user.turnData.ignoreAbilities = true;
+    user.scene.arena.setIgnoreAbilities();
     user.turnData.ignoreTypeResistances = true;
     return true;
   }
@@ -4598,7 +4600,7 @@ export class IgnoreDefensesAndResistancesAttr extends MoveEffectAttr {
   }
   apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
     user.turnData.ignoreDefenses = true;
-    user.turnData.ignoreAbilities = true;
+    user.scene.arena.setIgnoreAbilities();
     user.turnData.ignoreTypeResistances = true;
     return true;
   }
@@ -6859,7 +6861,7 @@ export class PreApplyStatSwapAttr extends MoveEffectAttr {
   private statA: BattleStat;
   private statB: BattleStat;
   constructor(statA: BattleStat, statB: BattleStat) {
-    super(true, MoveEffectTrigger.PRE_ATTACK);
+    super(true, MoveEffectTrigger.PRE_ATTACK, true);
     this.statA = statA;
     this.statB = statB;
   }

@@ -4581,23 +4581,6 @@ export class GameData {
         saveFile.click();
     }
 
-    private validateCombinedData(data: any): boolean {
-        if (!data.systemData.dexData || !data.systemData.timestamp) {
-            return false
-        }
-
-        if (data.sessionData.length) {
-            if (!Array.isArray(data.sessionData)) {
-                return false;
-            }
-            return data.sessionData.every((session: any) => {
-                return session?.timestamp && (session?.party?.length > 0 || session?.enemyParty?.length > 0);
-            });
-        }
-
-        return true;
-    }
-
     private async validateSingleTypeData(dataType: GameDataType, dataStr: string): Promise<boolean> {
         try {
             switch (dataType) {

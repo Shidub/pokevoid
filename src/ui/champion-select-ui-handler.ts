@@ -1826,6 +1826,7 @@ export default class ChampionSelectUiHandler extends ModalUiHandler {
     let unlockedRewardScheduled: boolean = false;
     let unlockedRewardTimer: Phaser.Time.TimerEvent | null = null;
 
+    const preCutsceneBgmKey = (scene as any).bgm?.key || "laboratory";
     ensureCutsceneImagesLoaded(scene, def.slides.map(s => s.imageKey)).then(() => {
       const sceneAdapter: SlideshowSceneAdapter = {
         add: this.scene.add,
@@ -1836,7 +1837,6 @@ export default class ChampionSelectUiHandler extends ModalUiHandler {
         playSound: (key: string, config?: object) => scene.playSound(key, config),
       };
 
-      const preCutsceneBgmKey = (scene as any).bgm?.key || "laboratory";
       scene.playBgm(def.bgmKey, true);
 
       const slides = def.slides.map((s, i) => i === 0 ? { ...s, pauseAfterText: 9999999 } : s);

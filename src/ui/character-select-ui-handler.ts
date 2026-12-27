@@ -1216,6 +1216,7 @@ export default class CharacterSelectUiHandler extends UiHandler {
     this.isChampionUnlockCutsceneActive = true;
     this.rootContainer?.setVisible(false);
 
+    const preCutsceneBgmKey = (scene as any).bgm?.key || "laboratory";
     ensureCutsceneImagesLoaded(scene, def.slides.map(s => s.imageKey)).then(() => {
       const sceneAdapter: SlideshowSceneAdapter = {
         add: this.scene.add,
@@ -1226,7 +1227,6 @@ export default class CharacterSelectUiHandler extends UiHandler {
         playSound: (key: string, config?: object) => scene.playSound(key, config),
       };
 
-      const preCutsceneBgmKey = (scene as any).bgm?.key || "laboratory";
       scene.playBgm(def.bgmKey, true);
 
       const controller = new SlideshowController(sceneAdapter, {

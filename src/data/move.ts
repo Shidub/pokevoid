@@ -576,6 +576,9 @@ export default class Move implements Localizable {
             this.checkFlag(MoveFlags.MAKES_CONTACT, user, target)) {
           return true;
         }
+        if (target && this.attrs.some(attr => attr.bypassesProtect(user, target, this))) {
+          return true;
+        }
       break;
     }
 
@@ -820,6 +823,9 @@ export abstract class MoveAttr {
   getCondition(): MoveCondition | MoveConditionFunc | null {
     return null;
   }
+  bypassesProtect(user: Pokemon, target: Pokemon, move: Move): boolean {
+    return false;
+  }
   getFailedText(user: Pokemon, target: Pokemon, move: Move, cancelled: Utils.BooleanHolder): string | null {
     return null;
   }
@@ -837,6 +843,10 @@ export enum MoveEffectTrigger {
   HIT,
 
   POST_TARGET,
+  /** Before the hit's damage is worked out */
+  PRE_ATTACK,
+  /** After the hit, once abilities that react to it have triggered */
+  POST_ATTACK,
 }
 export class MoveEffectAttr extends MoveAttr {
 
