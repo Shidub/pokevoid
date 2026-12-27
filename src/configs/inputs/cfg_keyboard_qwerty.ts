@@ -235,7 +235,7 @@ const cfg_keyboard_qwerty = {
     KEY_H: SettingKeyboard.Button_Toggle_Signature,
     KEY_I: SettingKeyboard.Button_Toggle_Foe_Bar,
     KEY_J: -1,
-    KEY_K: -1,
+    KEY_K: SettingKeyboard.Button_Smitty_Console,
     KEY_L: -1,
     KEY_M: SettingKeyboard.Alt_Button_Menu,
     KEY_O: SettingKeyboard.Button_Toggle_Perma_Bar,

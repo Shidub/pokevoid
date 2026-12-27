@@ -78,7 +78,9 @@ export class UiInputs {
   }
 
   private isTouchControlHit(pointer: Phaser.Input.Pointer): boolean {
-    if (!this.scene.enableTouchControls) return false;
+    if (!this.scene.enableTouchControls) {
+      return false;
+    }
     const controlGroups = document.querySelectorAll("#dpad, #apad, .apadNewBtnContainer");
     const evt = pointer.event;
     let x: number, y: number;
@@ -107,12 +109,22 @@ export class UiInputs {
     let _lastClickProcessedAt: number = 0;
 
     this.scene.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
-      if (this.scene.uiEditModeActive) return;
-      if (!this.scene.ui) return;
-      if (this.scene.disableMouseInput && !(pointer.event instanceof TouchEvent)) return;
-      if (this.isTouchControlHit(pointer)) return;
+      if (this.scene.uiEditModeActive) {
+        return;
+      }
+      if (!this.scene.ui) {
+        return;
+      }
+      if (this.scene.disableMouseInput && !(pointer.event instanceof TouchEvent)) {
+        return;
+      }
+      if (this.isTouchControlHit(pointer)) {
+        return;
+      }
       const now = Date.now();
-      if (now - _lastClickProcessedAt < 250) return;
+      if (now - _lastClickProcessedAt < 250) {
+        return;
+      }
       if (pointer.button === 0) {
         this._leftMouseDown = true;
         if (this._rightMouseDown) {
@@ -142,8 +154,11 @@ export class UiInputs {
     });
 
     this.scene.input.on("pointerup", (pointer: Phaser.Input.Pointer) => {
-      if (pointer.button === 0) this._leftMouseDown = false;
-      else if (pointer.button === 2) this._rightMouseDown = false;
+      if (pointer.button === 0) {
+        this._leftMouseDown = false;
+      } else if (pointer.button === 2) {
+        this._rightMouseDown = false;
+      }
     });
 
     this.scene.game.canvas.addEventListener("pointerleave", () => {
@@ -152,8 +167,12 @@ export class UiInputs {
     });
 
     this.scene.input.on("wheel", (_pointer: Phaser.Input.Pointer, _g: any, _dx: number, dy: number) => {
-      if (!this.scene.ui) return;
-      if (this.scene.disableMouseInput) return;
+      if (!this.scene.ui) {
+        return;
+      }
+      if (this.scene.disableMouseInput) {
+        return;
+      }
       const mode = this.scene.ui?.getMode();
       if (mode === Mode.POKEMON_BATTLE_TOOLTIP) {
         if (dy > 0) {
@@ -172,17 +191,29 @@ export class UiInputs {
 
     if (Overrides.MODIFIER_SELECT_DEBUG_OVERRIDE) {
       this.scene.input.keyboard?.on("keydown-H", (event: KeyboardEvent) => {
-        if (event.repeat) return;
+        if (event.repeat) {
+          return;
+        }
         const mode = this.scene.ui?.getMode();
         if (mode === Mode.TITLE) {
           this.launchModifierSelectDebug();
           return;
         }
-        if (mode === Mode.LOOT_REWARD_SELECT) return;
-        if (mode === Mode.SHOP_SELECT) return;
-        if (mode === Mode.CHAMPION_SELECT) return;
-        if (mode === Mode.POKEMON_BATTLE_TOOLTIP) return;
-        if ((mode === Mode.STARTER_SELECT || mode === Mode.EGG_STARTER_SELECT) && !Overrides.STARTER_SELECT_TWEAK_TOOL_OVERRIDE) return;
+        if (mode === Mode.LOOT_REWARD_SELECT) {
+          return;
+        }
+        if (mode === Mode.SHOP_SELECT) {
+          return;
+        }
+        if (mode === Mode.CHAMPION_SELECT) {
+          return;
+        }
+        if (mode === Mode.POKEMON_BATTLE_TOOLTIP) {
+          return;
+        }
+        if ((mode === Mode.STARTER_SELECT || mode === Mode.EGG_STARTER_SELECT) && !Overrides.STARTER_SELECT_TWEAK_TOOL_OVERRIDE) {
+          return;
+        }
         if (DEBUG_YU_VISUAL_TUNING) {
           if (!this.scene.uiEditModeActive) {
             this.scene.uiEditModeActive = true;
@@ -194,7 +225,9 @@ export class UiInputs {
 
     if (Overrides.MODIFIER_SELECT_DEBUG_OVERRIDE) {
       this.scene.input.keyboard?.on("keydown-J", (event: KeyboardEvent) => {
-        if (event.repeat) return;
+        if (event.repeat) {
+          return;
+        }
         if (this.scene.ui?.getMode() === Mode.TITLE) {
           this.launchRankUpLootDebug();
         }
@@ -203,7 +236,9 @@ export class UiInputs {
 
     if (Overrides.MODIFIER_SELECT_DEBUG_OVERRIDE) {
       this.scene.input.keyboard?.on("keydown-G", (event: KeyboardEvent) => {
-        if (event.repeat) return;
+        if (event.repeat) {
+          return;
+        }
         if (this.scene.ui?.getMode() === Mode.TITLE) {
           this.launchCollectedTypeShopDebug();
           return;
@@ -229,7 +264,9 @@ export class UiInputs {
 
     if (Overrides.DEBUG_SMITTY_BATTLE_OVERRIDE) {
       this.scene.input.keyboard?.on("keydown-FIVE", (event: KeyboardEvent) => {
-        if (event.repeat) return;
+        if (event.repeat) {
+          return;
+        }
         if (this.scene.ui?.getMode() === Mode.TITLE) {
           this.launchSmittyBossDebug();
         }
@@ -238,7 +275,9 @@ export class UiInputs {
 
     if (Overrides.DEBUG_WAVE35_SMITOM_TIP_OVERRIDE) {
       this.scene.input.keyboard?.on("keydown-FOUR", (event: KeyboardEvent) => {
-        if (event.repeat) return;
+        if (event.repeat) {
+          return;
+        }
         if (this.scene.ui?.getMode() === Mode.TITLE) {
           this.launchWave35SmitomTipDebug();
         }
@@ -247,7 +286,9 @@ export class UiInputs {
 
     if (Overrides.DEBUG_WAVE100_LEVEL1_OVERRIDE) {
       this.scene.input.keyboard?.on("keydown-ONE", (event: KeyboardEvent) => {
-        if (event.repeat) return;
+        if (event.repeat) {
+          return;
+        }
         if (this.scene.ui?.getMode() === Mode.TITLE) {
           this.launchWave100Level1Debug();
         }
@@ -256,7 +297,9 @@ export class UiInputs {
 
     if (Overrides.DEBUG_DUELMON_WILD_OVERRIDE) {
       this.scene.input.keyboard?.on("keydown-TWO", (event: KeyboardEvent) => {
-        if (event.repeat || this.isTypingInDomField()) return;
+        if (event.repeat || this.isTypingInDomField()) {
+          return;
+        }
         if (this.scene.ui?.getMode() === Mode.TITLE) {
           this.launchDuelmonWildGauntletDebug();
         }
@@ -277,15 +320,21 @@ export class UiInputs {
 
     if (Overrides.DEBUG_FORM_EVOLUTION_OVERRIDE) {
       this.scene.input.keyboard?.on("keydown-THREE", (event: KeyboardEvent) => {
-        if (event.repeat || this.isTypingInDomField()) return;
+        if (event.repeat || this.isTypingInDomField()) {
+          return;
+        }
 
         if (this.formEvoDebugChaining) {
           this.stopFormEvoDebugChain();
           return;
         }
 
-        if (this.formEvoDebugBusy) return;
-        if (this.scene.ui?.getMode() !== Mode.TITLE) return;
+        if (this.formEvoDebugBusy) {
+          return;
+        }
+        if (this.scene.ui?.getMode() !== Mode.TITLE) {
+          return;
+        }
         this.formEvoDebugChaining = true;
         this.startFormEvoDebugChain();
         this.launchRandomFormEvolutionDebug();
@@ -294,13 +343,19 @@ export class UiInputs {
 
     if (Overrides.DEBUG_RESHAPE_OVERRIDE) {
       this.scene.input.keyboard?.on("keydown-FOUR", (event: KeyboardEvent) => {
-        if (event.repeat || this.isTypingInDomField()) return;
+        if (event.repeat || this.isTypingInDomField()) {
+          return;
+        }
         if (this.reshapeDebugActive) {
           this.stopReshapeDebug();
           return;
         }
-        if (this.reshapeDebugBusy) return;
-        if (this.scene.ui?.getMode() !== Mode.TITLE) return;
+        if (this.reshapeDebugBusy) {
+          return;
+        }
+        if (this.scene.ui?.getMode() !== Mode.TITLE) {
+          return;
+        }
         this.reshapeDebugActive = true;
         this.launchReshapeDebug();
       });
@@ -308,7 +363,9 @@ export class UiInputs {
 
     if (Overrides.MODIFIER_SELECT_DEBUG_OVERRIDE) {
       this.scene.input.keyboard?.on("keydown-EIGHT", (event: KeyboardEvent) => {
-        if (event.repeat) return;
+        if (event.repeat) {
+          return;
+        }
         if (this.scene.ui?.getMode() === Mode.TITLE) {
           this.launchShinyPowerDebug();
         }
@@ -317,7 +374,9 @@ export class UiInputs {
 
     if (Overrides.MODIFIER_SELECT_DEBUG_OVERRIDE) {
       this.scene.input.keyboard?.on("keydown-SEVEN", (event: KeyboardEvent) => {
-        if (event.repeat) return;
+        if (event.repeat) {
+          return;
+        }
         if (this.scene.ui?.getMode() === Mode.TITLE) {
           this.launchYuMoveDebug();
         }
@@ -326,7 +385,9 @@ export class UiInputs {
 
     if (Overrides.MODIFIER_SELECT_DEBUG_OVERRIDE) {
       this.scene.input.keyboard?.on("keydown-SIX", (event: KeyboardEvent) => {
-        if (event.repeat) return;
+        if (event.repeat) {
+          return;
+        }
         if (this.scene.ui?.getMode() === Mode.TITLE) {
           this.launchRivalDefeatCutsceneDebug();
         }
@@ -335,7 +396,9 @@ export class UiInputs {
 
     if (Overrides.MODIFIER_SELECT_DEBUG_OVERRIDE) {
       this.scene.input.keyboard?.on("keydown-P", (event: KeyboardEvent) => {
-        if (event.repeat) return;
+        if (event.repeat) {
+          return;
+        }
         if (this.scene.ui?.getMode() === Mode.TITLE) {
           this.launchDuelmonScreenshotDebug();
         }
@@ -344,17 +407,23 @@ export class UiInputs {
 
     if (Overrides.FORCE_BOUNTY_COMPLETION_OVERRIDE) {
       this.scene.input.keyboard?.on("keydown-NINE", (event: KeyboardEvent) => {
-        if (event.repeat) return;
+        if (event.repeat) {
+          return;
+        }
         this.triggerBountyCompletionDebug();
       });
       this.scene.input.keyboard?.on("keydown-NUMPAD_NINE", (event: KeyboardEvent) => {
-        if (event.repeat) return;
+        if (event.repeat) {
+          return;
+        }
         this.triggerBountyCompletionDebug();
       });
     }
 
     this.scene.input.keyboard?.on("keydown-ZERO", (event: KeyboardEvent) => {
-      if (event.repeat) return;
+      if (event.repeat) {
+        return;
+      }
       const mode = this.scene.ui?.getMode();
       if (mode === Mode.TITLE && Overrides.DEBUG_LOCALE_CYCLE_OVERRIDE) {
         const locales = ["en", "es", "fr", "it", "de", "ru", "pt-BR", "zh-CN", "zh-TW", "ko", "ja"];
@@ -370,7 +439,9 @@ export class UiInputs {
       }
     });
     this.scene.input.keyboard?.on("keydown-NUMPAD_ZERO", (event: KeyboardEvent) => {
-      if (event.repeat) return;
+      if (event.repeat) {
+        return;
+      }
       const mode = this.scene.ui?.getMode();
       if (mode === Mode.TITLE && Overrides.DEBUG_LOCALE_CYCLE_OVERRIDE) {
         const locales = ["en", "es", "fr", "it", "de", "ru", "pt-BR", "zh-CN", "zh-TW", "ko", "ja"];
@@ -402,10 +473,14 @@ export class UiInputs {
 
   listenInputs(): void {
     this.events.on("input_down", (event) => {
-      if (!this.scene.ui) return;
+      if (!this.scene.ui) {
+        return;
+      }
       this.detectInputMethod(event);
       const mode = this.scene.ui?.getMode();
-      if (this.shouldBlockForEditMode(event.button)) return;
+      if (this.shouldBlockForEditMode(event.button)) {
+        return;
+      }
 
       const actions = this.getActionsKeyDown();
       if (!actions.hasOwnProperty(event.button)) {
@@ -415,8 +490,12 @@ export class UiInputs {
     }, this);
 
     this.events.on("input_up", (event) => {
-      if (!this.scene.ui) return;
-      if (this.shouldBlockForEditMode(event.button)) return;
+      if (!this.scene.ui) {
+        return;
+      }
+      if (this.shouldBlockForEditMode(event.button)) {
+        return;
+      }
       const actions = this.getActionsKeyUp();
       if (!actions.hasOwnProperty(event.button)) {
         return;
@@ -426,21 +505,45 @@ export class UiInputs {
   }
 
   private shouldBlockForEditMode(button?: Button): boolean {
-    if (!this.scene.uiEditModeActive) return false;
-    if (button === Button.CYCLE_ABILITY) return false;
-    if (button === Button.CYCLE_GENDER) return false;
-    if (button === Button.CANCEL) return false;
-    if (!DEBUG_YU_VISUAL_TUNING) return false;
+    if (!this.scene.uiEditModeActive) {
+      return false;
+    }
+    if (button === Button.CYCLE_ABILITY) {
+      return false;
+    }
+    if (button === Button.CYCLE_GENDER) {
+      return false;
+    }
+    if (button === Button.CANCEL) {
+      return false;
+    }
+    if (!DEBUG_YU_VISUAL_TUNING) {
+      return false;
+    }
     const handler = this.scene.ui?.getHandler();
-    if (handler && typeof (handler as any)._tweakActive === "boolean" && (handler as any)._tweakActive) return false;
-    if (handler && typeof (handler as any)._msTweakActive === "boolean" && (handler as any)._msTweakActive) return false;
-    if (handler && typeof (handler as any).sumIconTweakActive === "boolean" && (handler as any).sumIconTweakActive) return false;
-    if (handler && typeof (handler as any).partyTweakActive === "boolean" && (handler as any).partyTweakActive) return false;
-    if ((this.scene as any).fieldSpriteTweak?.tweakActive) return false;
-    if ((this.scene as any).commandUiTweak?.tweakActive) return false;
+    if (handler && typeof (handler as any)._tweakActive === "boolean" && (handler as any)._tweakActive) {
+      return false;
+    }
+    if (handler && typeof (handler as any)._msTweakActive === "boolean" && (handler as any)._msTweakActive) {
+      return false;
+    }
+    if (handler && typeof (handler as any).sumIconTweakActive === "boolean" && (handler as any).sumIconTweakActive) {
+      return false;
+    }
+    if (handler && typeof (handler as any).partyTweakActive === "boolean" && (handler as any).partyTweakActive) {
+      return false;
+    }
+    if ((this.scene as any).fieldSpriteTweak?.tweakActive) {
+      return false;
+    }
+    if ((this.scene as any).commandUiTweak?.tweakActive) {
+      return false;
+    }
     const playerBi = (this.scene as any).getPlayerField?.()?.[0]?.getBattleInfo?.();
     const enemyBi = (this.scene as any).getEnemyField?.()?.[0]?.getBattleInfo?.();
-    if (playerBi?.biTweakActive || enemyBi?.biTweakActive) return false;
+    if (playerBi?.biTweakActive || enemyBi?.biTweakActive) {
+      return false;
+    }
     return true;
   }
 
@@ -519,7 +622,9 @@ export class UiInputs {
   }
 
   buttonAb(button: Button): void {
-    if (!this.scene.ui) return;
+    if (!this.scene.ui) {
+      return;
+    }
     if (button === Button.CANCEL && this.scene.ui.getMode() === Mode.TITLE) {
       this.buttonMenu();
       return;
@@ -626,7 +731,9 @@ export class UiInputs {
       this.scene.ui.setOverlayMode(Mode.MENU);
       break;
     case Mode.REPLAY_VIEWER:
-      try { (this.scene as any).replayPlayer?.stopAuto?.(); } catch {}
+      try {
+        (this.scene as any).replayPlayer?.stopAuto?.();
+      } catch {}
       this.scene.ui.setOverlayMode(Mode.MENU);
       break;
     case Mode.STARTER_SELECT:
@@ -654,13 +761,13 @@ export class UiInputs {
         this.scene.ui.processInput(Button.VOIDEX);
         return;
       }
-      if(currentMode === Mode.MODIFIER_SELECT || currentMode === Mode.LOOT_REWARD_SELECT || currentMode === Mode.COLLECTED_TYPE_SELECT || currentMode === Mode.SHOP_SELECT) {
+      if (currentMode === Mode.MODIFIER_SELECT || currentMode === Mode.LOOT_REWARD_SELECT || currentMode === Mode.COLLECTED_TYPE_SELECT || currentMode === Mode.SHOP_SELECT) {
         const uiHandler = this.scene.ui?.getHandler();
         if (uiHandler instanceof ModifierSelectUiHandler) {
           const currentOption = uiHandler.getCurrentSelectedOption();
           if (currentOption?.modifierTypeOption?.type instanceof AddPokemonModifierType) {
             this.scene.ui.setOverlayMode(Mode.VOIDEX_PRELIST);
-            return
+            return;
           }
         }
       }
@@ -716,32 +823,32 @@ export class UiInputs {
       return;
     }
 
-    const consoleUnlocked = this.scene.gameData.checkQuestState(QuestUnlockables.NUZLIGHT_UNLOCK_QUEST, QuestState.COMPLETED);
+    const consoleUnlocked = true;
     if (!consoleUnlocked && (currentMode === Mode.TITLE || currentMode === Mode.COMMAND)) {
       return;
     }
 
     switch (currentMode) {
-      case Mode.SMITTY_CONSOLE:
-        this.scene.ui.revertMode();
-        this.scene.playSound("ui/select");
-        break;
+    case Mode.SMITTY_CONSOLE:
+      this.scene.ui.revertMode();
+      this.scene.playSound("ui/select");
+      break;
 
-      case Mode.TITLE:
-      case Mode.COMMAND:
-        this.scene.ui.setOverlayMode(Mode.SMITTY_CONSOLE, {
-          buttonActions: [
-            async () => {
-            },
-            () => {
-              this.scene.ui.revertMode();
-            }
-          ]
-        });
-        break;
+    case Mode.TITLE:
+    case Mode.COMMAND:
+      this.scene.ui.setOverlayMode(Mode.SMITTY_CONSOLE, {
+        buttonActions: [
+          async () => {
+          },
+          () => {
+            this.scene.ui.revertMode();
+          }
+        ]
+      });
+      break;
 
-      default:
-        return;
+    default:
+      return;
     }
   }
 
@@ -759,97 +866,97 @@ export class UiInputs {
       this.scene.ui.processInput(button);
     } else if (button === Button.CYCLE_SHINY) {
       switch (currentMode) {
-        case Mode.TITLE:
-          this.scene.ui.setOverlayMode(Mode.RUN_HISTORY);
+      case Mode.TITLE:
+        this.scene.ui.setOverlayMode(Mode.RUN_HISTORY);
+        break;
+      case Mode.COMMAND:
+      case Mode.MODIFIER_SELECT:
+      case Mode.LOOT_REWARD_SELECT:
+      case Mode.COLLECTED_TYPE_SELECT:
+      case Mode.SHOP_SELECT:
+        if (this.scene.sessionSlotId < 0) {
           break;
-        case Mode.COMMAND:
-        case Mode.MODIFIER_SELECT:
-        case Mode.LOOT_REWARD_SELECT:
-        case Mode.COLLECTED_TYPE_SELECT:
-        case Mode.SHOP_SELECT:
-          if (this.scene.sessionSlotId < 0) {
-            break;
-          }
-          const slotId = this.scene.sessionSlotId;
+        }
+        const slotId = this.scene.sessionSlotId;
 
-          (async () => {
-            try {
-              const sessionData = await this.scene.gameData.getSession(slotId);
-              if (sessionData) {
-                const activeRunEntry = {
-                  entry: sessionData,
-                  isVictory: false,
-                  isFavorite: false,
-                  isActive: true
-                };
-                this.scene.ui.setOverlayMode(Mode.RUN_INFO, activeRunEntry, true);
-              }
-            } catch (error) {
-              console.error("Error loading session data:", error);
+        (async () => {
+          try {
+            const sessionData = await this.scene.gameData.getSession(slotId);
+            if (sessionData) {
+              const activeRunEntry = {
+                entry: sessionData,
+                isVictory: false,
+                isFavorite: false,
+                isActive: true
+              };
+              this.scene.ui.setOverlayMode(Mode.RUN_INFO, activeRunEntry, true);
             }
-          })();
-          break;
-        default:
-          this.scene.ui.processInput(button);
-          break;
+          } catch (error) {
+            console.error("Error loading session data:", error);
+          }
+        })();
+        break;
+      default:
+        this.scene.ui.processInput(button);
+        break;
       }
-    }
-    else if (button === Button.CYCLE_ABILITY) {
+    } else if (button === Button.CYCLE_ABILITY) {
       switch (currentMode) {
-        case Mode.TITLE:
-        case Mode.COMMAND:
-          this.scene.ui.setOverlayMode(Mode.EGG_GACHA);
-          break;
-        case Mode.LOOT_REWARD_SELECT: {
-          const handler = this.scene.ui?.getHandler();
-          if (handler instanceof ModifierSelectUiHandler) {
-            this.scene.ui.processInput(button);
-          }
-          break;
-        }
-        case Mode.MODIFIER_SELECT:
-        case Mode.SHOP_SELECT: {
-          const handler = this.scene.ui?.getHandler();
-          if (handler instanceof ModifierSelectUiHandler && handler.wantsCycleAbilityForTooltip()) {
-            this.scene.ui.processInput(button);
-          } else {
-            this.scene.ui.setOverlayMode(Mode.EGG_GACHA);
-          }
-          break;
-        }
-        case Mode.COLLECTED_TYPE_SELECT: {
-          const handler = this.scene.ui?.getHandler();
-          if (handler instanceof ModifierSelectUiHandler && handler.wantsCycleAbilityForTooltip()) {
-            this.scene.ui.processInput(button);
-          }
-          break;
-        }
-        default:
+      case Mode.TITLE:
+      case Mode.COMMAND:
+        this.scene.ui.setOverlayMode(Mode.EGG_GACHA);
+        break;
+      case Mode.LOOT_REWARD_SELECT: {
+        const handler = this.scene.ui?.getHandler();
+        if (handler instanceof ModifierSelectUiHandler) {
           this.scene.ui.processInput(button);
-          break;
+        }
+        break;
       }
-    }
-    else if (button === Button.CYCLE_VARIANT) {
-      if (this.scene.uiEditModeActive) return;
+      case Mode.MODIFIER_SELECT:
+      case Mode.SHOP_SELECT: {
+        const handler = this.scene.ui?.getHandler();
+        if (handler instanceof ModifierSelectUiHandler && handler.wantsCycleAbilityForTooltip()) {
+          this.scene.ui.processInput(button);
+        } else {
+          this.scene.ui.setOverlayMode(Mode.EGG_GACHA);
+        }
+        break;
+      }
+      case Mode.COLLECTED_TYPE_SELECT: {
+        const handler = this.scene.ui?.getHandler();
+        if (handler instanceof ModifierSelectUiHandler && handler.wantsCycleAbilityForTooltip()) {
+          this.scene.ui.processInput(button);
+        }
+        break;
+      }
+      default:
+        this.scene.ui.processInput(button);
+        break;
+      }
+    } else if (button === Button.CYCLE_VARIANT) {
+      if (this.scene.uiEditModeActive) {
+        return;
+      }
       const shopUnlocked = this.scene.gameData.checkQuestState(QuestUnlockables.NUZLOCKE_UNLOCK_QUEST, QuestState.COMPLETED);
       if (!shopUnlocked && (currentMode === Mode.TITLE || currentMode === Mode.COMMAND)) {
         return;
       }
 
       switch (currentMode) {
-        case Mode.TITLE:
-        case Mode.COMMAND:
-          this.scene.ui.setMode(Mode.MESSAGE);
-          this.scene.unshiftPhase(new ShopModifierSelectPhase(this.scene));
-          const currentPhase = this.scene.getCurrentPhase();
-          if (currentPhase) {
-            this.scene.unshiftPhase(currentPhase);
-          }
-          this.scene.shiftPhase();
-          break;
-        default:
-          this.scene.ui.processInput(button);
-          break;
+      case Mode.TITLE:
+      case Mode.COMMAND:
+        this.scene.ui.setMode(Mode.MESSAGE);
+        this.scene.unshiftPhase(new ShopModifierSelectPhase(this.scene));
+        const currentPhase = this.scene.getCurrentPhase();
+        if (currentPhase) {
+          this.scene.unshiftPhase(currentPhase);
+        }
+        this.scene.shiftPhase();
+        break;
+      default:
+        this.scene.ui.processInput(button);
+        break;
       }
     } else if (button === Button.CYCLE_FORM) {
       if (currentMode === Mode.TITLE || currentMode === Mode.COMMAND) {
@@ -860,10 +967,9 @@ export class UiInputs {
     } else if (button === Button.CYCLE_GENDER) {
       this.scene.ui.processInput(button);
     } else if (button === Button.CYCLE_NATURE) {
-      if((currentMode === Mode.MODIFIER_SELECT || currentMode === Mode.LOOT_REWARD_SELECT || currentMode === Mode.COLLECTED_TYPE_SELECT || currentMode === Mode.SHOP_SELECT || currentMode === Mode.COMMAND) && this.scene.gameMode.isChaosMode) {
-          this.scene.ui.setOverlayMode(Mode.BATTLE_PATH, { viewOnly: true });
-      }
-      else if (currentMode === Mode.TITLE) {
+      if ((currentMode === Mode.MODIFIER_SELECT || currentMode === Mode.LOOT_REWARD_SELECT || currentMode === Mode.COLLECTED_TYPE_SELECT || currentMode === Mode.SHOP_SELECT || currentMode === Mode.COMMAND) && this.scene.gameMode.isChaosMode) {
+        this.scene.ui.setOverlayMode(Mode.BATTLE_PATH, { viewOnly: true });
+      } else if (currentMode === Mode.TITLE) {
         activateSmitomTalk(this.scene);
       } else {
         this.scene.ui.processInput(button);
@@ -1084,7 +1190,9 @@ export class UiInputs {
     const isRankUpCapable = (p: PlayerPokemon) =>
       isDuelmonSpecies(p.species.speciesId) && !!getDuelmonRankUpDefinition(p.species.speciesId);
     if (!party.some(p => isRankUpCapable(p as PlayerPokemon))) {
-      while (party.length > 0) party.pop()?.destroy();
+      while (party.length > 0) {
+        party.pop()?.destroy();
+      }
       const pool = [...DUELMON_SPECIES];
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -1155,8 +1263,10 @@ export class UiInputs {
     (modType as any)._rankUpIconAtlasKey = iconAtlasKey;
     (modType as any)._rankUpIconFrame = iconFrame;
 
-    Object.defineProperty(modType, 'name', {
-      get() { return this._rankUpName; },
+    Object.defineProperty(modType, "name", {
+      get() {
+        return this._rankUpName;
+      },
       configurable: true,
     });
 
@@ -1219,7 +1329,9 @@ export class UiInputs {
     }
 
     const party = scene.getParty();
-    while (party.length > 0) party.pop()?.destroy();
+    while (party.length > 0) {
+      party.pop()?.destroy();
+    }
 
     scene.currentBattle = null as any;
     scene.newArena(Biome.END);
@@ -1267,7 +1379,9 @@ export class UiInputs {
     }
 
     const party = scene.getParty();
-    while (party.length > 0) party.pop()?.destroy();
+    while (party.length > 0) {
+      party.pop()?.destroy();
+    }
 
     scene.currentBattle = null as any;
     scene.newArena(Biome.END);
@@ -1317,7 +1431,9 @@ export class UiInputs {
     }
 
     const party = scene.getParty() as any[];
-    while (party.length > 0) party.pop()?.destroy();
+    while (party.length > 0) {
+      party.pop()?.destroy();
+    }
 
     scene.currentBattle = null as any;
     scene.newArena(Biome.TOWN);
@@ -1383,7 +1499,9 @@ export class UiInputs {
     }
 
     const party = scene.getParty() as any[];
-    while (party.length > 0) party.pop()?.destroy();
+    while (party.length > 0) {
+      party.pop()?.destroy();
+    }
 
     scene.currentBattle = null as any;
     scene.setSeed(randomString(24));
@@ -1428,7 +1546,9 @@ export class UiInputs {
       for (let mask = 1; mask <= 15; mask++) {
         const combo: string[] = [];
         for (let bit = 0; bit < 4; bit++) {
-          if (mask & (1 << bit)) combo.push(COMBO_OPTIONS[bit]);
+          if (mask & (1 << bit)) {
+            combo.push(COMBO_OPTIONS[bit]);
+          }
         }
         allCombos.push(combo);
       }
@@ -1519,7 +1639,9 @@ export class UiInputs {
     }
 
     const party = scene.getParty() as any[];
-    while (party.length > 0) party.pop()?.destroy();
+    while (party.length > 0) {
+      party.pop()?.destroy();
+    }
 
     scene.currentBattle = null as any;
     scene.setSeed(randomString(24));
@@ -1555,7 +1677,9 @@ export class UiInputs {
     }
 
     const party = scene.getParty() as any[];
-    while (party.length > 0) party.pop()?.destroy();
+    while (party.length > 0) {
+      party.pop()?.destroy();
+    }
 
     const sorted = getReshapeDebugDuelmonSpecies();
     const pool = sorted.filter(sid => !!getDuelmonRankUpDefinition(sid));
@@ -1588,7 +1712,9 @@ export class UiInputs {
     const loadInBatches = async (): Promise<RankUpTransformPhase[]> => {
       const phases: RankUpTransformPhase[] = [];
       for (let start = 0; start < entries.length; start += LOAD_BATCH) {
-        if (!this.reshapeDebugActive) return phases;
+        if (!this.reshapeDebugActive) {
+          return phases;
+        }
         const chunk = entries.slice(start, start + LOAD_BATCH);
         const results = await Promise.all(
           chunk.map(entry => {
@@ -1613,14 +1739,18 @@ export class UiInputs {
           })
         );
         for (const r of results) {
-          if (r) phases.push(r);
+          if (r) {
+            phases.push(r);
+          }
         }
       }
       return phases;
     };
 
     loadInBatches().then(valid => {
-      if (!this.reshapeDebugActive) return;
+      if (!this.reshapeDebugActive) {
+        return;
+      }
       if (!valid.length) {
         this.reshapeDebugBusy = false;
         this.stopReshapeDebug();
@@ -1654,17 +1784,25 @@ export class UiInputs {
 
     const score = (sid: Species): number => {
       const def = getDuelmonRankUpDefinition(sid);
-      if (!def) return -1;
+      if (!def) {
+        return -1;
+      }
       let s = 0;
       const counted = new Set<string>();
       for (const t of def.tagsSelf) {
-        if (!rolledSet.has(t)) continue;
+        if (!rolledSet.has(t)) {
+          continue;
+        }
         s += sourceBiasSet.has(t) ? 3 : 1;
         counted.add(t);
       }
       for (const t of def.tagsEvoBias) {
-        if (counted.has(t)) continue;
-        if (sourceBiasSet.has(t)) s += 2;
+        if (counted.has(t)) {
+          continue;
+        }
+        if (sourceBiasSet.has(t)) {
+          s += 2;
+        }
       }
       return s;
     };
@@ -1690,7 +1828,9 @@ export class UiInputs {
       .filter(id => !isNaN(id) && id !== Species.NONE)
       .filter(id => {
         const species = getPokemonSpecies(id);
-        if (!species?.forms?.length) return false;
+        if (!species?.forms?.length) {
+          return false;
+        }
         return (pokemonFormChanges[id] ?? []).some(fc =>
           (isGlitchFormKey(fc.formKey) || isSmittyFormKey(fc.formKey))
           && species.forms.some(f => f.formKey === fc.formKey));
@@ -1715,8 +1855,12 @@ export class UiInputs {
           this.stopFormEvoDebugChainTimer();
           return;
         }
-        if (this.formEvoDebugBusy) return;
-        if (this.scene.ui?.getMode() !== Mode.TITLE) return;
+        if (this.formEvoDebugBusy) {
+          return;
+        }
+        if (this.scene.ui?.getMode() !== Mode.TITLE) {
+          return;
+        }
         this.launchRandomFormEvolutionDebug();
       },
     });
@@ -1749,7 +1893,9 @@ export class UiInputs {
       scene.currentBattle = new Battle(scene.gameMode, 25, BattleType.WILD, undefined, false, scene);
     }
 
-    while (party.length > 0) party.pop()?.destroy();
+    while (party.length > 0) {
+      party.pop()?.destroy();
+    }
 
     const pool = this.getForbiddenFormCapableSpecies();
     if (!pool.length) {
@@ -1866,7 +2012,9 @@ export class UiInputs {
     scene.disableShinyPower = false;
 
     const party = scene.getParty();
-    while (party.length > 0) party.pop()?.destroy();
+    while (party.length > 0) {
+      party.pop()?.destroy();
+    }
 
     if (!scene.currentBattle) {
       scene.currentBattle = new Battle(
@@ -1989,8 +2137,12 @@ export class UiInputs {
     let flameMinPauseTimer: Phaser.Time.TimerEvent | null = null;
 
     const maybeAdvanceFlame = (controller: any) => {
-      if (flameDidAdvance || currentSlideKey !== "flame") return;
-      if (!flameFadeDone || !flameTextDone || !flameMinPauseDone) return;
+      if (flameDidAdvance || currentSlideKey !== "flame") {
+        return;
+      }
+      if (!flameFadeDone || !flameTextDone || !flameMinPauseDone) {
+        return;
+      }
       flameDidAdvance = true;
       controller.next();
     };
@@ -2028,11 +2180,15 @@ export class UiInputs {
             if (overlay) {
               overlay.setAlpha(1);
               playCutsceneFaintAnim(scene, container, overlay).then(() => {
-                if (currentSlideKey !== "flame") return;
+                if (currentSlideKey !== "flame") {
+                  return;
+                }
                 flameFadeDone = true;
                 flameMinPauseDone = false;
                 flameMinPauseTimer = scene.time.delayedCall(fixedInt(150) as any, () => {
-                  if (currentSlideKey !== "flame") return;
+                  if (currentSlideKey !== "flame") {
+                    return;
+                  }
                   flameMinPauseDone = true;
                   maybeAdvanceFlame(controller);
                 });
@@ -2042,7 +2198,9 @@ export class UiInputs {
               flameFadeDone = true;
               flameMinPauseDone = false;
               flameMinPauseTimer = scene.time.delayedCall(fixedInt(150) as any, () => {
-                if (currentSlideKey !== "flame") return;
+                if (currentSlideKey !== "flame") {
+                  return;
+                }
                 flameMinPauseDone = true;
                 maybeAdvanceFlame(controller);
               });
@@ -2084,13 +2242,17 @@ export class UiInputs {
   private triggerBountyCompletionDebug(): void {
     const replayActive = !!(this.scene as any)?.replayMode || !!(globalThis as any).__POKEVOID_REPLAY_MODE__;
     const mode = this.scene.ui?.getMode();
-    if (replayActive || mode === Mode.REPLAY_VIEWER) return;
+    if (replayActive || mode === Mode.REPLAY_VIEWER) {
+      return;
+    }
 
     const activeSkillTreeBounty = this.scene.modifiers.find(
       m => m instanceof PermaRunQuestModifier && (m as PermaRunQuestModifier).skillTreeBounty
     ) as PermaRunQuestModifier | undefined;
 
-    if (!activeSkillTreeBounty) return;
+    if (!activeSkillTreeBounty) {
+      return;
+    }
     const isVictoryBounty = activeSkillTreeBounty instanceof PermaWinQuestModifier;
 
     this.scene.ui.setMode(Mode.MESSAGE);
@@ -2100,12 +2262,20 @@ export class UiInputs {
       activeSkillTreeBounty,
       [{
         action: async () => {
-          try { this.scene.ui.getHandler().clear(); } catch {}
+          try {
+            this.scene.ui.getHandler().clear();
+          } catch {}
           if (!Overrides.FORCE_BOUNTY_COMPLETION_OVERRIDE) {
-            try { this.scene.removeModifier(activeSkillTreeBounty); } catch {}
-            try { await this.scene.updateModifiers(true); } catch {}
+            try {
+              this.scene.removeModifier(activeSkillTreeBounty);
+            } catch {}
+            try {
+              await this.scene.updateModifiers(true);
+            } catch {}
           }
-          try { this.scene.unshiftPhase(new BountyRewardPhase(this.scene, isVictoryBounty, activeSkillTreeBounty instanceof PermaBeatTrainerQuestModifier)); } catch {}
+          try {
+            this.scene.unshiftPhase(new BountyRewardPhase(this.scene, isVictoryBounty, activeSkillTreeBounty instanceof PermaBeatTrainerQuestModifier));
+          } catch {}
         },
         label: i18next.t("modifier:permaRunQuest.collectRewards")
       }]
@@ -2136,7 +2306,9 @@ export class UiInputs {
     }
 
     const party = scene.getParty();
-    while (party.length > 0) party.pop()?.destroy();
+    while (party.length > 0) {
+      party.pop()?.destroy();
+    }
 
     scene.currentBattle = null as any;
     scene.newArena(Biome.FOREST);

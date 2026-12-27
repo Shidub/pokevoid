@@ -392,7 +392,7 @@ export class InputsController {
     if (!this.configs[selectedDevice]) {
       this.configs[selectedDevice] = {};
     }
-    this.configs[selectedDevice].custom = mappingConfigs.custom;
+    this.configs[selectedDevice].custom = selectedDevice === "default" ? { ...mappingConfigs.custom, KEY_K: "BUTTON_CONSOLE" } : mappingConfigs.custom;
   }
 
   resetConfigs(): void {

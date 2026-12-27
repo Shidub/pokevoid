@@ -46,6 +46,7 @@
 		"vitest-canvas-mock": "^0.3.3"
 	},
 	"dependencies": {
+		"@capgo/capacitor-updater": "^9.1.9",
 		"@material/material-color-utilities": "^0.2.7",
 		"crypto-js": "^4.2.0",
 		"firebase": "^10.13.1",
