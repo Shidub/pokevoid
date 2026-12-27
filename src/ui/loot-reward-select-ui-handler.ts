@@ -170,6 +170,7 @@ export default class LootRewardSelectUiHandler extends ModifierSelectUiHandler {
 
   protected moneyText: Phaser.GameObjects.Text | null = null;
   protected omegaMoneyText: Phaser.GameObjects.Text | null = null;
+  private leaveButtonContainer: Phaser.GameObjects.Container | null = null;
 
   private cardFrames: Map<ModifierOption, Phaser.GameObjects.Image> = new Map();
   private cardSecondaryTexts: Map<ModifierOption, Phaser.GameObjects.Text> = new Map();
@@ -263,6 +264,7 @@ export default class LootRewardSelectUiHandler extends ModifierSelectUiHandler {
 
     this.setupShopStrip();
     this.setupButtonFrames();
+    this.setupLeaveButton();
 
     if (Overrides.MODIFIER_SELECT_DEBUG_OVERRIDE) {
       this.setupMsTweakHud();
@@ -394,6 +396,52 @@ export default class LootRewardSelectUiHandler extends ModifierSelectUiHandler {
         this.permaRerollCostText.setPositionRelative(permaLabel, permaLabel.displayWidth + 1.5, 1);
       }
     }
+  }
+
+  /** Mouse/touch button that does the same as pressing Cancel (Backspace). */
+  private setupLeaveButton(): void {
+    const width = 39.88;
+    const height = 13.986;
+    const pad = 2;
+    const centerX = this.scene.game.canvas.width / 12;
+    const centerY = LootRewardSelectUiHandler.BAR_Y - 3.5 + height / 2;
+
+    const container = this.scene.add.container(centerX, centerY);
+    container.setName("leave-btn");
+    container.setVisible(false);
+
+    if (this.scene.textures.exists("modifier_handler_btn_option")) {
+      const frame = this.scene.add.image(0, 0, "modifier_handler_btn_option");
+      frame.setDisplaySize(width, height);
+      frame.setAlpha(0.85);
+      container.add(frame);
+    }
+
+    const label = addTextObject(this.scene, 0, -0.75, i18next.t("modifierSelectUiHandler:leave"), TextStyle.PARTY, { fontSize: "38px" });
+    label.setOrigin(0.5, 0.5);
+    container.add(label);
+
+    const hitZone = this.scene.add.zone(0, 0, width + pad * 2, height + pad * 2);
+    hitZone.setInteractive({ useHandCursor: true });
+    hitZone.on("pointerover", () => label.setTint(0xffe066));
+    hitZone.on("pointerout", () => label.clearTint());
+    hitZone.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
+      const ui = this.scene.ui;
+      if (!isPrimaryPointer(pointer) || ui.getMode() !== this.storedUIMode || !this.awaitingActionInput) return;
+      ui.processInput(Button.CANCEL);
+    });
+    container.add(hitZone);
+
+    this.modifierContainer.add(container);
+    this.leaveButtonContainer = container;
+  }
+
+  /** Only offer the button where Cancel is allowed to leave the screen. */
+  private canLeaveShop(): boolean {
+    if (!this.player || this.displayConfig?.hideShop) return false;
+    if (this.forcedDraftSelection && !this.allowSkip) return false;
+    const cfg = (this.scene.gameData as any)?.tempSkillTreeConfig;
+    return !(cfg && !cfg.allowLootSkip && cfg.mode === "POKEMON_SELECTION");
   }
 
   private setupButtonFrames(): void {
@@ -1080,6 +1128,8 @@ export default class LootRewardSelectUiHandler extends ModifierSelectUiHandler {
           this.transferButtonContainer.setAlpha(1);
         }
       }
+
+      this.leaveButtonContainer?.setVisible(this.canLeaveShop());
 
       if (args.length >= 3) {
         this.awaitingActionInput = true;
