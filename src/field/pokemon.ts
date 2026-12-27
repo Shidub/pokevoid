@@ -3558,7 +3558,10 @@ export default abstract class Pokemon extends Phaser.GameObjects.Container {
         );
         const targetDef = new Utils.IntegerHolder(
           source.turnData?.ignoreDefenses
-            ? 1
+            ? Math.min(
+              this.getStat(isPhysical ? Stat.DEF : Stat.SPDEF),
+              this.getBattleStat(isPhysical ? Stat.DEF : Stat.SPDEF, source, move, isCritical)
+            )
             : source.turnData?.useFoeLowerDefense
               ? Math.min(
                 this.getBattleStat(Stat.DEF, source, move, isCritical),

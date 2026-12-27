@@ -7545,7 +7545,7 @@
   },
   "yuExtinctionRoar": {
     "name": "Extinction Roar",
-    "effect": "If foe's total stat stages are -4 or lower: this ignores ALL defenses, type resistances, AND abilities."
+    "effect": "If foe's total stat stages are -4 or lower: this ignores foe's defense boosts, type resistances, AND abilities."
   },
   "yuEyeBarrage": {
     "name": "Eye Barrage",
@@ -11269,7 +11269,7 @@
   },
   "yuRealityFracture": {
     "name": "Reality Fracture",
-    "effect": "If user currently has 2 stats at +3 or higher AND 2 stats at -2 or lower simultaneously: this ignores ALL defenses, type resistances, AND abilities."
+    "effect": "If user currently has 2 stats at +3 or higher AND 2 stats at -2 or lower simultaneously: this ignores foe's defense boosts, type resistances, AND abilities."
   },
   "yuRealityPivot": {
     "name": "Reality Pivot",
