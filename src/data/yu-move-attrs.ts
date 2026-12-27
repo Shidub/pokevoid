@@ -6930,20 +6930,12 @@ export class GatedSuppressAbilitiesAttr extends SuppressAbilitiesAttr {
     return true;
   }
 }
-/** For attacks, Disable is a bonus effect: the attack must still work when there is nothing to disable. */
-const disableOnlyBlocksStatusMoves = (canDisable: MoveConditionFunc): MoveConditionFunc =>
-  (user, target, move) => move.category !== MoveCategory.STATUS || canDisable(user, target, move);
-
 export class ChanceDisableMoveAttr extends DisableMoveAttr {
   private effectChance: integer;
 
   constructor(effectChance: integer = 100) {
     super();
     this.effectChance = effectChance;
-  }
-
-  getCondition(): MoveConditionFunc {
-    return disableOnlyBlocksStatusMoves(super.getCondition());
   }
 
   apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
@@ -6985,10 +6977,6 @@ export class ConditionalDisableMoveAttr extends DisableMoveAttr {
     if (hasBareDisableMoveAttr(move)) {
       setSecondaryTier(user, "disable", this.gate(user, target, move));
     }
-  }
-
-  getCondition(): MoveConditionFunc {
-    return disableOnlyBlocksStatusMoves(super.getCondition());
   }
 
   apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
@@ -7037,10 +7025,6 @@ export class GatedDisableMoveAttr extends DisableMoveAttr {
   constructor(gate: YuGateFunc) {
     super();
     this.gate = gate;
-  }
-
-  getCondition(): MoveConditionFunc {
-    return disableOnlyBlocksStatusMoves(super.getCondition());
   }
 
   apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {

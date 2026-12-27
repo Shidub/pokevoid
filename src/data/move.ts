@@ -3906,6 +3906,11 @@ export class DisableMoveAttr extends MoveEffectAttr {
 
   getCondition(): MoveConditionFunc {
     return (user, target, move): boolean => {
+      // For attacks, Disable is a bonus effect: the attack must still work when there is nothing to disable
+      if (move.category !== MoveCategory.STATUS) {
+        return true;
+      }
+
       if (target.summonData.disabledMove || target.isMax()) {
         return false;
       }
@@ -5114,6 +5119,9 @@ export class ReducePpMoveAttr extends MoveEffectAttr {
 
     const lastMove = target.getLastXMoves().find(() => true);
     const movesetMove = target.getMoveset().find(m => m?.moveId === lastMove?.move);
+    if (!movesetMove?.getPpRatio()) {
+      return false;
+    }
     const lastPpUsed = movesetMove?.ppUsed!;
     movesetMove!.ppUsed = Math.min((movesetMove?.ppUsed!) + this.reduction, movesetMove?.getMovePp()!);
 
@@ -5126,6 +5134,11 @@ export class ReducePpMoveAttr extends MoveEffectAttr {
 
   getCondition(): MoveConditionFunc {
     return (user, target, move) => {
+      // For attacks, losing PP is a bonus effect: the attack must still work when there is no PP to take
+      if (move.category !== MoveCategory.STATUS) {
+        return true;
+      }
+
       const lastMove = target.getLastXMoves().find(() => true);
       if (lastMove) {
         const movesetMove = target.getMoveset().find(m => m?.moveId === lastMove.move);
