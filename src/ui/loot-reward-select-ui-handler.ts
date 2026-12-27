@@ -50,7 +50,7 @@ import { SmitomTipConfig } from "#app/ui/smitom-tip-ui-handler.js";
 import { DEBUG_FORCE_SMITOM_TUTORIAL } from "#app/overrides.js";
 import * as Utils from "../utils";
 import { adjustDuelmonIconScale } from "../data/pokemon-species";
-import { isPrimaryPointer } from "./pointer-utils";
+import { clickConfirms, isPrimaryPointer } from "./pointer-utils";
 import { getBerryStatLabel } from "../data/berry";
 import { ChampionUtils } from "../system/champion-utils";
 import { pokemonEvolutions } from "../data/pokemon-evolutions";
@@ -1123,7 +1123,9 @@ export default class LootRewardSelectUiHandler extends ModifierSelectUiHandler {
           if ((this.scene as BattleScene).ui.getMode() !== this.storedUIMode) return;
           if (this._lootAnimating) return;
           if (!isPrimaryPointer(pointer)) return;
-          if (this.rowCursor !== 1) {
+          if (this.isHoveredByMouse(pointer, 1, m)) {
+            this.processInput(Button.ACTION);
+          } else if (this.rowCursor !== 1) {
             this.setRowCursor(1);
             this.setCursor(m);
             this._clickFocusedIndex = m;
@@ -1228,12 +1230,12 @@ export default class LootRewardSelectUiHandler extends ModifierSelectUiHandler {
             const layout = this.getButtonLayout();
             const liveIdx = layout.findIndex(btn => btn.descKey === `modifierSelectUiHandler:${entry.key === "Check" ? "checkTeamDesc" : entry.key === "Transfer" ? "transferDesc" : entry.key === "Reroll" ? "rerollDesc" : entry.key === "PermaReroll" ? "permaRerollDesc" : "lockRaritiesDesc"}`);
             const resolvedIdx = liveIdx >= 0 ? liveIdx : cursorIdx;
-            if (this.rowCursor !== 0) {
+            const highlighted = this.rowCursor === 0 && this.cursor === resolvedIdx;
+            if (!highlighted) {
               this.setRowCursor(0);
               this.setCursor(resolvedIdx);
-            } else if (this.cursor !== resolvedIdx) {
-              this.setCursor(resolvedIdx);
-            } else {
+            }
+            if (clickConfirms(pointer, highlighted)) {
               this.processInput(Button.ACTION);
             }
           });
@@ -1523,6 +1525,11 @@ export default class LootRewardSelectUiHandler extends ModifierSelectUiHandler {
     });
   }
 
+  /** An item that was never hovered (e.g. it appeared under a still mouse) needs a first click to highlight it. */
+  private isHoveredByMouse(pointer: Phaser.Input.Pointer, minRow: integer, index: integer): boolean {
+    return !pointer.wasTouch && this._hoverActive && this.rowCursor >= minRow && this.cursor === index;
+  }
+
   private wireShopStripPointerHandlers(): void {
     for (let i = 0; i < this.shopStripIcons.length; i++) {
       const icon = this.shopStripIcons[i];
@@ -1554,7 +1561,9 @@ export default class LootRewardSelectUiHandler extends ModifierSelectUiHandler {
         if ((this.scene as BattleScene).ui.getMode() !== this.storedUIMode) return;
         if (this._lootAnimating) return;
         if (!isPrimaryPointer(pointer)) return;
-        if (this.rowCursor < 2) {
+        if (this.shopStripFocused && this.isHoveredByMouse(pointer, 2, i)) {
+          this.processInput(Button.ACTION);
+        } else if (this.rowCursor < 2) {
           this.setRowCursor(2);
           if (!this.shopStripFocused) this.setShopStripFocused(true);
           this.setCursor(i);
@@ -2512,7 +2521,9 @@ export default class LootRewardSelectUiHandler extends ModifierSelectUiHandler {
       opt.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
         if (this._lootAnimating) return;
         if (!isPrimaryPointer(pointer)) return;
-        if (this.rowCursor !== 1) {
+        if (this.isHoveredByMouse(pointer, 1, m)) {
+          this.processInput(Button.ACTION);
+        } else if (this.rowCursor !== 1) {
           this.setRowCursor(1);
           this.setCursor(m);
           this._clickFocusedIndex = m;
@@ -2644,7 +2655,9 @@ export default class LootRewardSelectUiHandler extends ModifierSelectUiHandler {
       opt.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
         if (this._lootAnimating) return;
         if (!isPrimaryPointer(pointer)) return;
-        if (this.rowCursor !== 1) {
+        if (this.isHoveredByMouse(pointer, 1, m)) {
+          this.processInput(Button.ACTION);
+        } else if (this.rowCursor !== 1) {
           this.setRowCursor(1);
           this.setCursor(m);
           this._clickFocusedIndex = m;
@@ -3257,7 +3270,9 @@ export default class LootRewardSelectUiHandler extends ModifierSelectUiHandler {
       opt.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
         if (this._lootAnimating) return;
         if (!isPrimaryPointer(pointer)) return;
-        if (this.rowCursor !== 1) {
+        if (this.isHoveredByMouse(pointer, 1, m)) {
+          this.processInput(Button.ACTION);
+        } else if (this.rowCursor !== 1) {
           this.setRowCursor(1);
           this.setCursor(m);
           this._clickFocusedIndex = m;

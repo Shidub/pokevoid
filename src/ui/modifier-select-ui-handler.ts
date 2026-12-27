@@ -99,7 +99,7 @@ import { SpeciesFormKey } from "../enums/species-form-key";
 import { Species } from "#enums/species";
 import { RunDuration } from "#enums/quest-type-conditions";
 import { PokemonBattleTooltipUtils } from "./pokemon-battle-tooltip-utils";
-import { isPrimaryPointer } from "./pointer-utils";
+import { clickConfirms, isPrimaryPointer } from "./pointer-utils";
 
 export const SHOP_OPTIONS_ROW_LIMIT = 12;
 const ALT_SPEEDUP = 0.425;
@@ -696,10 +696,65 @@ export default class ModifierSelectUiHandler extends AwaitableUiHandler {
         if (hidden.length) {
           hidden.forEach(o => o.forceReveal());
         }
+        if (this.storedUIMode === Mode.MODIFIER_SELECT) {
+          this.wireBasePointerHandlers();
+        }
       });
     });
 
     return true;
+  }
+
+  /** Mouse support for the plain layout; the reward and shop screens wire up their own cards and buttons. */
+  private wireBasePointerHandlers(): void {
+    const wire = (target: Phaser.GameObjects.Container, bounds: Phaser.Geom.Rectangle, row: integer, getIndex: () => integer) => {
+      const select = (): boolean => {
+        const index = getIndex();
+        if (this.scene.ui.getMode() !== this.storedUIMode || !this.awaitingActionInput || index < 0) {
+          return false;
+        }
+        this.tooltipDeferredUntilUserInput = false;
+        if (this.rowCursor !== row) {
+          this.setRowCursor(row);
+        }
+        if (this.cursor !== index) {
+          this.setCursor(index);
+        }
+        return true;
+      };
+      target.setInteractive(bounds, Phaser.Geom.Rectangle.Contains);
+      target.off("pointerover").on("pointerover", select);
+      target.off("pointerdown").on("pointerdown", (pointer: Phaser.Input.Pointer) => {
+        if (!isPrimaryPointer(pointer)) {
+          return;
+        }
+        const highlighted = this.rowCursor === row && this.cursor === getIndex();
+        if (select() && clickConfirms(pointer, highlighted)) {
+          this.processInput(Button.ACTION);
+        }
+      });
+    };
+
+    this.options.forEach((option, index) => wire(option, new Phaser.Geom.Rectangle(-60, -35, 120, 90), 1, () => index));
+    this.shopOptionsRows.forEach((options, r) => {
+      const row = this.shopOptionsRows.length - r + 1;
+      options.forEach((option, index) => wire(option, new Phaser.Geom.Rectangle(-30, -25, 60, 70), row, () => index));
+    });
+
+    const buttons: Array<[Phaser.GameObjects.Container, string]> = [
+      [this.rerollButtonContainer, "rerollDesc"],
+      [this.permaRerollButtonContainer, "permaRerollDesc"],
+      [this.transferButtonContainer, "transferDesc"],
+      [this.checkButtonContainer, "checkTeamDesc"],
+      [this.lockRarityButtonContainer, "lockRaritiesDesc"],
+    ];
+    for (const [button, desc] of buttons) {
+      const world = button.getBounds();
+      const matrix = button.getWorldTransformMatrix();
+      const topLeft = matrix.applyInverse(world.x, world.y);
+      const bounds = new Phaser.Geom.Rectangle(topLeft.x, topLeft.y, world.width / matrix.scaleX, world.height / matrix.scaleY);
+      wire(button, bounds, 0, () => this.getButtonLayout().findIndex(b => b.descKey === `modifierSelectUiHandler:${desc}`));
+    }
   }
 
   processInput(button: Button): boolean {

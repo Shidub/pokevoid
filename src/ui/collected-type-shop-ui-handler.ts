@@ -8,7 +8,7 @@ import { Button } from "../enums/buttons";
 import i18next from "i18next";
 import { addTextObject, TextStyle, getTextColor } from "./text";
 import { Mode } from "./mode";
-import { isPrimaryPointer } from "./pointer-utils";
+import { clickConfirms, isPrimaryPointer } from "./pointer-utils";
 
 export class CollectedTypeShopUiHandler extends LootRewardSelectUiHandler {
     protected storedUIMode: Mode = Mode.COLLECTED_TYPE_SELECT;
@@ -225,12 +225,12 @@ export class CollectedTypeShopUiHandler extends LootRewardSelectUiHandler {
             });
             hitZone.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
                 if (!isPrimaryPointer(pointer)) return;
-                if (this.rowCursor !== 0) {
+                const highlighted = this.rowCursor === 0 && this.cursor === boundIdx;
+                if (!highlighted) {
                     this.setRowCursor(0);
                     this.setCursor(boundIdx);
-                } else if (this.cursor !== boundIdx) {
-                    this.setCursor(boundIdx);
-                } else {
+                }
+                if (clickConfirms(pointer, highlighted)) {
                     this.processInput(Button.ACTION);
                 }
             });

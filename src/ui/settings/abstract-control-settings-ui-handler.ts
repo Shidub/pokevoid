@@ -8,7 +8,7 @@ import {getIconWithSettingName} from "#app/configs/inputs/configHandler";
 import NavigationMenu, {NavigationManager} from "#app/ui/settings/navigationMenu";
 import { Device } from "#enums/devices";
 import { Button } from "#enums/buttons";
-import { isPrimaryPointer } from "../pointer-utils";
+import { clickConfirms, isPrimaryPointer, wireClickAsButton } from "../pointer-utils";
 import { attachModalBackground, ModalBackgroundHandle } from "../modal-background-utils";
 import { ModifierTooltipUtils } from "../modifier-tooltip-utils";
 import i18next from "i18next";
@@ -115,6 +115,7 @@ export default abstract class AbstractControlSettingsUiHandler extends UiHandler
     const cancelText = addTextObject(this.scene, 0, 0, i18next.t("settings:back"), TextStyle.SETTINGS_LABEL);
     cancelText.setOrigin(0, 0.15);
     cancelText.setPositionRelative(iconCancel, -cancelText.width/6-2, 0);
+    wireClickAsButton([iconCancel, cancelText], this, Button.CANCEL);
 
     const iconReset = this.scene.add.sprite(0, 0, "keyboard");
     iconReset.setOrigin(0, -0.1);
@@ -124,6 +125,14 @@ export default abstract class AbstractControlSettingsUiHandler extends UiHandler
     const resetText = addTextObject(this.scene, 0, 0, i18next.t("settings:reset"), TextStyle.SETTINGS_LABEL);
     resetText.setOrigin(0, 0.15);
     resetText.setPositionRelative(iconReset, -resetText.width/6-2, 0);
+    for (const target of [iconReset, resetText]) {
+      target.setInteractive({ useHandCursor: true });
+      target.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
+        if (isPrimaryPointer(pointer)) {
+          (ui.handlers[Mode.SETTINGS_KEYBOARD] as any).onHomeDown();
+        }
+      });
+    }
 
     this.settingsContainer.add(this.optionsBg);
     this.settingsContainer.add(this.actionsBg);
@@ -236,10 +245,12 @@ export default abstract class AbstractControlSettingsUiHandler extends UiHandler
           const isVisible = settingIdx >= this.scrollCursor && settingIdx < this.scrollCursor + this.rowsToDisplay;
           if (!isVisible) return;
           const targetCursor = settingIdx - this.scrollCursor;
-          if (this.cursor !== targetCursor) {
+          const highlighted = this.cursor === targetCursor;
+          if (!highlighted) {
             this.setCursor(targetCursor);
             this.getUi().playSelect();
-          } else {
+          }
+          if (clickConfirms(pointer, highlighted)) {
             this.processInput(Button.ACTION);
           }
         });

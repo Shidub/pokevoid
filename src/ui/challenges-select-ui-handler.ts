@@ -12,6 +12,7 @@ import BBCodeText from "phaser3-rex-plugins/plugins/bbcodetext";
 import { Color, ShadowColor } from "#app/enums/color.js";
 import { SelectStarterPhase } from "#app/phases/select-starter-phase.js";
 import { TitlePhase } from "#app/phases/title-phase.js";
+import { isPrimaryPointer } from "./pointer-utils";
 export default class GameChallengesUiHandler extends UiHandler {
   private challengesContainer: Phaser.GameObjects.Container;
   private valuesContainer: Phaser.GameObjects.Container;
@@ -120,11 +121,33 @@ export default class GameChallengesUiHandler extends UiHandler {
       };
     }
 
+    for (let i = 0; i < 9; i++) {
+      const zone = this.scene.add.zone(4, 28 + i * 16, this.optionsWidth - 8, 16);
+      zone.setOrigin(0, 0);
+      zone.setInteractive({ useHandCursor: true });
+      zone.on("pointerover", () => this.selectRow(i));
+      zone.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
+        if (isPrimaryPointer(pointer) && this.selectRow(i)) {
+          this.cycleActiveChallenge();
+        }
+      });
+      this.valuesContainer.add(zone);
+    }
+
     this.monoTypeValue = this.scene.add.sprite(8, 98, Utils.getLocalizedSpriteKey("types"));
     this.monoTypeValue.setName("challenge-value-monotype-sprite");
     this.monoTypeValue.setScale(0.86);
     this.monoTypeValue.setVisible(false);
     this.valuesContainer.add(this.monoTypeValue);
+
+    startBg.setInteractive({ useHandCursor: true });
+    startBg.on("pointerover", () => this.focusStart());
+    startBg.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
+      if (isPrimaryPointer(pointer)) {
+        this.focusStart();
+        this.processInput(Button.ACTION);
+      }
+    });
 
     this.challengesContainer.add(headerBg);
     this.challengesContainer.add(headerText);
@@ -143,6 +166,31 @@ export default class GameChallengesUiHandler extends UiHandler {
 
     this.challengesContainer.setVisible(false);
   }
+  private focusStart(): void {
+    this.startCursor.setVisible(true);
+    this.cursorObj?.setVisible(false);
+  }
+
+  private selectRow(row: integer): boolean {
+    if (this.scrollCursor + row >= this.scene.gameMode.challenges.length) {
+      return false;
+    }
+    this.startCursor.setVisible(false);
+    this.setCursor(row);
+    this.updateText();
+    return true;
+  }
+
+  /** Moves the highlighted challenge to its next value, going back to the first one after the last. */
+  private cycleActiveChallenge(): void {
+    const challenge = this.getActiveChallenge();
+    if (!challenge.increaseValue()) {
+      while (challenge.decreaseValue()) { /* back to the first value */ }
+    }
+    this.updateText();
+    this.getUi().playSelect();
+  }
+
   setDescription(text: string): void {
     this.descriptionText.setText(`[color=${Color.ORANGE}][shadow=${ShadowColor.ORANGE}]${text}`);
   }

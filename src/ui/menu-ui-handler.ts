@@ -13,7 +13,7 @@ import { GameDataType } from "#enums/game-data-type";
 import BgmBar from "#app/ui/bgm-bar";
 import AwaitableUiHandler from "./awaitable-ui-handler";
 import { SelectModifierPhase } from "#app/phases/select-modifier-phase";
-import { isPrimaryPointer } from "./pointer-utils";
+import { clickConfirms, isPrimaryPointer } from "./pointer-utils";
 import { TutorialService } from "#app/ui/tutorial-service";
 import { PermaQuestModifier, PermaRunQuestModifier, PersistentModifier, PermaPartyAbilityModifier, PermaCollectedTypeModifier } from "../modifier/modifier";
 import { TitlePhase } from "../phases/title-phase";
@@ -205,9 +205,11 @@ export default class MenuUiHandler extends MessageUiHandler {
 
       zone.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
         if (!isPrimaryPointer(pointer)) return;
-        if (this.cursor !== idx) {
+        const highlighted = this.cursor === idx;
+        if (!highlighted) {
           this.setCursor(idx);
-        } else {
+        }
+        if (clickConfirms(pointer, highlighted)) {
           this.processInput(Button.ACTION);
         }
       });

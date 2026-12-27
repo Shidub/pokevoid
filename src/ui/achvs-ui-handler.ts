@@ -8,6 +8,7 @@ import { addTextObject, TextStyle } from "./text";
 import { Mode } from "./mode";
 import { addWindow } from "./ui-theme";
 import { PlayerGender } from "#enums/player-gender";
+import { wireClickAsButton } from "./pointer-utils";
 
 enum Page {
   ACHIEVEMENTS,
@@ -101,6 +102,10 @@ export default class AchvsUiHandler extends MessageUiHandler {
       icon.setOrigin(0, 0);
       icon.setScale(0.5);
 
+      icon.setInteractive();
+      icon.on("pointerover", () => this.setCursor(a));
+      icon.on("pointerdown", () => this.setCursor(a));
+
       this.icons.push(icon);
       this.iconsContainer.add(icon);
     }
@@ -155,6 +160,8 @@ export default class AchvsUiHandler extends MessageUiHandler {
     this.mainContainer.add(this.unlockText);
     this.mainContainer.add(descriptionBg);
     this.mainContainer.add(descriptionText);
+
+    wireClickAsButton([this.headerActionButton, this.headerActionText], this, Button.ACTION);
 
     ui.add(this.mainContainer);
 

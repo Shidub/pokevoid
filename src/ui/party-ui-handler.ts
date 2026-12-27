@@ -27,7 +27,7 @@ import { getPokemonNameWithAffix } from "#app/messages.js";
 import { CommandPhase } from "#app/phases/command-phase.js";
 import { SelectModifierPhase } from "#app/phases/select-modifier-phase.js";
 import { getSummonMissingPhase } from "#app/phases/encounter-phase-cache";
-import { isPrimaryPointer } from "./pointer-utils";
+import { clickConfirms, isPrimaryPointer } from "./pointer-utils";
 import { PokemonBattleTooltipUtils } from "./pokemon-battle-tooltip-utils";
 import { attachModalBackground, ModalBackgroundHandle } from "./modal-background-utils";
 import { DEBUG_YU_VISUAL_TUNING } from "#app/overrides";
@@ -287,9 +287,11 @@ export default class PartyUiHandler extends MessageUiHandler {
     cancelHitZone.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       if (!isPrimaryPointer(pointer)) return;
       if (this.blockInput || this.optionsMode || this.pendingPrompt || this.awaitingActionInput) return;
-      if (this.cursor !== 6) {
+      const highlighted = this.cursor === 6;
+      if (!highlighted) {
         this.setCursor(6);
-      } else {
+      }
+      if (clickConfirms(pointer, highlighted)) {
         this.processInput(Button.CANCEL);
       }
     });
@@ -822,9 +824,11 @@ export default class PartyUiHandler extends MessageUiHandler {
         if (!isPrimaryPointer(pointer)) return;
         if (this.getUi().getMode() === Mode.POKEMON_BATTLE_TOOLTIP) return;
         if (this.blockInput || this.optionsMode || this.pendingPrompt || this.awaitingActionInput) return;
-        if (this.cursor !== slotIndex) {
+        const highlighted = this.cursor === slotIndex;
+        if (!highlighted) {
           this.setCursor(slotIndex);
-        } else {
+        }
+        if (clickConfirms(pointer, highlighted)) {
           const hint = partySlot._quickInfoHint;
           if (hint && hint.visible) {
             const hintBounds = hint.getBounds();
@@ -1266,9 +1270,11 @@ export default class PartyUiHandler extends MessageUiHandler {
       zone.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
         if (!isPrimaryPointer(pointer)) return;
         if (this.blockInput) return;
-        if (this.optionsCursor !== idx) {
+        const highlighted = this.optionsCursor === idx;
+        if (!highlighted) {
           this.setCursor(idx);
-        } else {
+        }
+        if (clickConfirms(pointer, highlighted)) {
           this.processInput(Button.ACTION);
         }
       });

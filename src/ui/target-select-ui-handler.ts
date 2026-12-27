@@ -8,6 +8,7 @@ import {Button} from "#enums/buttons";
 import { Moves } from "#enums/moves";
 import Pokemon from "#app/field/pokemon";
 import { ModifierBar } from "#app/modifier/modifier";
+import { isPrimaryPointer } from "./pointer-utils";
 
 export type TargetSelectCallback = (targets: BattlerIndex[]) => void;
 
@@ -22,6 +23,7 @@ export default class TargetSelectUiHandler extends UiHandler {
   private targetFlashTween: Phaser.Tweens.Tween | null;
   private enemyModifiers: ModifierBar;
   private targetBattleInfoMoveTween: Phaser.Tweens.Tween[] = [];
+  private targetHitZones: Phaser.GameObjects.Zone[] = [];
 
   constructor(scene: BattleScene) {
     super(scene, Mode.TARGET_SELECT);
@@ -53,8 +55,50 @@ export default class TargetSelectUiHandler extends UiHandler {
     this.enemyModifiers = this.scene.getModifierBar(true);
 
     this.setCursor(this.targets.includes(this.cursor) ? this.cursor : this.targets[0]);
+    this.createTargetHitZones();
 
     return true;
+  }
+
+  /** Lets each target be picked by clicking its sprite or its HP box. */
+  private createTargetHitZones(): void {
+    this.destroyTargetHitZones();
+    const ui = this.getUi();
+    const uiMatrix = ui.getWorldTransformMatrix();
+
+    for (const target of this.targets) {
+      const pokemon = this.scene.getField()[target];
+      if (!pokemon) {
+        continue;
+      }
+      for (const bounds of [pokemon.getSprite().getBounds(), pokemon.getBattleInfo().getBounds()]) {
+        const topLeft = uiMatrix.applyInverse(bounds.x, bounds.y);
+        const zone = this.scene.add.zone(topLeft.x, topLeft.y, bounds.width / uiMatrix.scaleX, bounds.height / uiMatrix.scaleY);
+        zone.setOrigin(0, 0);
+        zone.setInteractive({ useHandCursor: true });
+        zone.on("pointerover", () => {
+          if (!this.isMultipleTargets && this.cursor !== target) {
+            this.setCursor(target);
+          }
+        });
+        zone.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
+          if (!isPrimaryPointer(pointer)) {
+            return;
+          }
+          if (!this.isMultipleTargets && this.cursor !== target) {
+            this.setCursor(target);
+          }
+          this.processInput(Button.ACTION);
+        });
+        ui.add(zone);
+        this.targetHitZones.push(zone);
+      }
+    }
+  }
+
+  private destroyTargetHitZones(): void {
+    this.targetHitZones.forEach(zone => zone.destroy());
+    this.targetHitZones = [];
   }
 
   processInput(button: Button): boolean {
@@ -184,6 +228,7 @@ export default class TargetSelectUiHandler extends UiHandler {
 
   clear() {
     super.clear();
+    this.destroyTargetHitZones();
     this.eraseCursor();
   }
 }

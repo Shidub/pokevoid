@@ -145,6 +145,7 @@ export default class PokemonBattleTooltipUiHandler extends UiHandler {
     }
 
     switch (button) {
+      case Button.ACTION:
       case Button.CANCEL:
       case Button.TOGGLE_FOE_BAR:
         this.clear();

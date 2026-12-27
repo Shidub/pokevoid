@@ -11,7 +11,7 @@ import {Button} from "#enums/buttons";
 import Pokemon, { PokemonMove } from "#app/field/pokemon.js";
 import { CommandPhase } from "#app/phases/command-phase.js";
 import DynamicMoveInfoOverlay from "./dynamic-move-info-overlay";
-import { isPrimaryPointer } from "./pointer-utils";
+import { clickConfirms, isPrimaryPointer } from "./pointer-utils";
 import { attachModalBackground, ModalBackgroundHandle } from "./modal-background-utils";
 
 export default class FightUiHandler extends UiHandler {
@@ -362,9 +362,11 @@ export default class FightUiHandler extends UiHandler {
         });
         zone.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
           if (!isPrimaryPointer(pointer)) return;
-          if (this.getCursor() !== idx) {
+          const highlighted = this.getCursor() === idx;
+          if (!highlighted) {
             this.setCursor(idx);
-          } else {
+          }
+          if (clickConfirms(pointer, highlighted)) {
             this.processInput(Button.ACTION);
           }
         });

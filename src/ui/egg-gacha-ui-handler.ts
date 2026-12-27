@@ -13,7 +13,7 @@ import Overrides from "#app/overrides";
 import { GachaType } from "#app/enums/gacha-types";
 import i18next from "i18next";
 import { EggTier } from "#enums/egg-type";
-import { isPrimaryPointer } from "./pointer-utils";
+import { clickConfirms, isPrimaryPointer } from "./pointer-utils";
 import { attachModalBackground, ModalBackgroundHandle } from "./modal-background-utils";
 
 export default class EggGachaUiHandler extends MessageUiHandler {
@@ -895,9 +895,11 @@ export default class EggGachaUiHandler extends MessageUiHandler {
       });
       zone.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
         if (!isPrimaryPointer(pointer)) return;
-        if (this.cursor !== idx) {
+        const highlighted = this.cursor === idx;
+        if (!highlighted) {
           this.setCursor(idx);
-        } else {
+        }
+        if (clickConfirms(pointer, highlighted)) {
           this.processInput(Button.ACTION);
         }
       });

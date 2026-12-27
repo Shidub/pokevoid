@@ -22,6 +22,7 @@ export default class KeyboardBindingUiHandler extends AbstractBindingUiHandler {
     this.actionLabel.setOrigin(0, 0.5);
     this.actionLabel.setPositionRelative(this.actionBg, this.actionBg.width - 80, this.actionBg.height / 2);
     this.actionsContainer.add(this.actionLabel);
+    this.wireLabelClick(this.actionLabel, 1);
 
     this.optionSelectContainer.add(this.newButtonIcon);
   }

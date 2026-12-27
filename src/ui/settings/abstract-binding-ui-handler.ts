@@ -5,6 +5,7 @@ import {addWindow} from "../ui-theme";
 import {addTextObject, TextStyle} from "../text";
 import {Button} from "#enums/buttons";
 import {NavigationManager} from "#app/ui/settings/navigationMenu";
+import { isPrimaryPointer } from "../pointer-utils";
 import i18next from "i18next";
 
 type CancelFn = (succes?: boolean) => boolean;
@@ -68,6 +69,7 @@ export default abstract class AbstractBindingUiHandler extends UiHandler {
     this.cancelLabel.setOrigin(0, 0.5);
     this.cancelLabel.setPositionRelative(this.actionBg, 10, this.actionBg.height / 2);
     this.actionsContainer.add(this.cancelLabel);
+    this.wireLabelClick(this.cancelLabel, 0);
   }
 
   manageAutoCloseTimer() {
@@ -163,6 +165,20 @@ export default abstract class AbstractBindingUiHandler extends UiHandler {
     this.actionsContainer.setVisible(false);
     this.newButtonIcon.setVisible(false);
     this.buttonPressed = null;
+  }
+  protected wireLabelClick(label: Phaser.GameObjects.Text, index: integer): void {
+    label.setInteractive({ useHandCursor: true });
+    label.on("pointerover", () => {
+      if (this.buttonPressed !== null) {
+        this.setCursor(index);
+      }
+    });
+    label.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
+      if (isPrimaryPointer(pointer) && this.buttonPressed !== null) {
+        this.setCursor(index);
+        this.processInput(Button.ACTION);
+      }
+    });
   }
   onInputDown(buttonIcon: string, assignedButtonIcon: string | null, type: string): void {
     clearTimeout(this.countdownTimer);

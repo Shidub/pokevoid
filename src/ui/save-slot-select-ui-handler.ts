@@ -12,7 +12,7 @@ import { Mode } from "./mode";
 import { addWindow } from "./ui-theme";
 import { attachModalBackground, ModalBackgroundHandle } from "./modal-background-utils";
 import { GameMechanicsVersion } from "#enums/gameMechanicsID";
-import { isPrimaryPointer } from "./pointer-utils";
+import { clickConfirms, isPrimaryPointer } from "./pointer-utils";
 
 const sessionSlotCount = 5;
 
@@ -132,9 +132,11 @@ export default class SaveSlotSelectUiHandler extends MessageUiHandler {
         if (!isPrimaryPointer(pointer)) return;
         const localCursor = slotIndex - this.scrollCursor;
         if (localCursor < 0 || localCursor > 2) return;
-        if (this.cursor !== localCursor) {
+        const highlighted = this.cursor === localCursor;
+        if (!highlighted) {
           this.setCursor(localCursor);
-        } else {
+        }
+        if (clickConfirms(pointer, highlighted)) {
           this.processInput(Button.ACTION);
         }
       });

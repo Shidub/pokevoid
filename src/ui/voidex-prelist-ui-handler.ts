@@ -1,3 +1,4 @@
+import { clickConfirms } from "./pointer-utils";
 import i18next from "i18next";
 import RoundRectangle from "phaser3-rex-plugins/plugins/roundrectangle.js";
 import BattleScene from "../battle-scene";
@@ -1830,11 +1831,13 @@ export default class VoidexPrelistUiHandler extends UiHandler {
         }
         const rowIndex = this.scrollOffset + slotIndex;
         if (rowIndex >= this.rows.length) return;
-        if (this.cursorIndex === rowIndex) {
-          this.processInput(Button.ACTION);
-        } else {
+        const highlighted = this.cursorIndex === rowIndex;
+        if (!highlighted) {
           this.cursorIndex = rowIndex;
           this.refreshViews();
+        }
+        if (clickConfirms(pointer, highlighted)) {
+          this.processInput(Button.ACTION);
         }
       });
       c.add(hitZone);

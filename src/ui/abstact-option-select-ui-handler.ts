@@ -12,7 +12,7 @@ import { EggHatchPhase } from "#app/phases/egg-hatch-phase.ts";
 import { TitlePhase } from "#app/phases/title-phase.ts";
 import { attachModalBackground, ModalBackgroundHandle } from "./modal-background-utils";
 import i18next from "i18next";
-import { isPrimaryPointer } from "./pointer-utils";
+import { clickConfirms, isPrimaryPointer } from "./pointer-utils";
 
 export interface OptionSelectConfig {
   xOffset?: number;
@@ -430,29 +430,8 @@ export default abstract class AbstractOptionSelectUiHandler extends UiHandler {
         );
         zone.setInteractive({ useHandCursor: true });
 
-        zone.on("pointerover", () => {
-          if (this.blockInput) return;
-          if (this.cursor !== idx) {
-            this.setCursor(idx);
-          }
-          if (this.config?.supportHover) {
-            const realIdx = idx + (this.scrollCursor - (this.scrollCursor ? 1 : 0));
-            this.config?.options[realIdx]?.onHover?.();
-          }
-        });
-
-        zone.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
-          if (!isPrimaryPointer(pointer)) return;
-          if (this.blockInput) return;
-          if (this.mode === Mode.CONFIRM) {
-            this.setCursor(idx);
-            this.processInput(Button.ACTION);
-          } else if (this.cursor !== idx) {
-            this.setCursor(idx);
-          } else {
-            this.processInput(Button.ACTION);
-          }
-        });
+        zone.on("pointerover", () => this.onOptionHover(idx));
+        zone.on("pointerdown", (pointer: Phaser.Input.Pointer) => this.onOptionClick(pointer, idx));
 
         this.optionSelectContainer.add(zone);
         this._optionHitZones.push(zone);
@@ -480,29 +459,8 @@ export default abstract class AbstractOptionSelectUiHandler extends UiHandler {
           );
           zone.setInteractive({ useHandCursor: true });
 
-          zone.on("pointerover", () => {
-            if (this.blockInput) return;
-            if (this.cursor !== idx) {
-              this.setCursor(idx);
-            }
-            if (this.config?.supportHover) {
-              const realIdx = idx + (this.scrollCursor - (this.scrollCursor ? 1 : 0));
-              this.config?.options[realIdx]?.onHover?.();
-            }
-          });
-
-          zone.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
-            if (!isPrimaryPointer(pointer)) return;
-            if (this.blockInput) return;
-            if (this.mode === Mode.CONFIRM) {
-              this.setCursor(idx);
-              this.processInput(Button.ACTION);
-            } else if (this.cursor !== idx) {
-              this.setCursor(idx);
-            } else {
-              this.processInput(Button.ACTION);
-            }
-          });
+          zone.on("pointerover", () => this.onOptionHover(idx));
+          zone.on("pointerdown", (pointer: Phaser.Input.Pointer) => this.onOptionClick(pointer, idx));
 
           this.optionSelectContainer.add(zone);
           this._optionHitZones.push(zone);
@@ -529,29 +487,8 @@ export default abstract class AbstractOptionSelectUiHandler extends UiHandler {
         );
         zone.setInteractive({ useHandCursor: true });
 
-        zone.on("pointerover", () => {
-          if (this.blockInput) return;
-          if (this.cursor !== idx) {
-            this.setCursor(idx);
-          }
-          if (this.config?.supportHover) {
-            const realIdx = idx + (this.scrollCursor - (this.scrollCursor ? 1 : 0));
-            this.config?.options[realIdx]?.onHover?.();
-          }
-        });
-
-        zone.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
-          if (!isPrimaryPointer(pointer)) return;
-          if (this.blockInput) return;
-          if (this.mode === Mode.CONFIRM) {
-            this.setCursor(idx);
-            this.processInput(Button.ACTION);
-          } else if (this.cursor !== idx) {
-            this.setCursor(idx);
-          } else {
-            this.processInput(Button.ACTION);
-          }
-        });
+        zone.on("pointerover", () => this.onOptionHover(idx));
+        zone.on("pointerdown", (pointer: Phaser.Input.Pointer) => this.onOptionClick(pointer, idx));
 
         this.optionSelectContainer.add(zone);
         this._optionHitZones.push(zone);
@@ -573,28 +510,49 @@ export default abstract class AbstractOptionSelectUiHandler extends UiHandler {
       zone.setPosition(this.optionSelectBg.x + bgOffX + 4, this.optionSelectBg.y + bgOffY + rowY - 4);
       zone.setInteractive({ useHandCursor: true });
 
-      zone.on("pointerover", () => {
-        if (this.blockInput) return;
-        if (this.cursor !== idx) {
-          this.setCursor(idx);
-        }
-      });
-
-      zone.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
-        if (!isPrimaryPointer(pointer)) return;
-        if (this.blockInput) return;
-        if (this.mode === Mode.CONFIRM) {
-          this.setCursor(idx);
-          this.processInput(Button.ACTION);
-        } else if (this.cursor !== idx) {
-          this.setCursor(idx);
-        } else {
-          this.processInput(Button.ACTION);
-        }
-      });
+      zone.on("pointerover", () => this.onOptionHover(idx));
+      zone.on("pointerdown", (pointer: Phaser.Input.Pointer) => this.onOptionClick(pointer, idx));
 
       this.optionSelectContainer.add(zone);
       this._optionHitZones.push(zone);
+    }
+  }
+
+  private isScrollOption(idx: integer): boolean {
+    const isScrollable = !!this.config?.maxOptions && this.config.options.length > this.config.maxOptions;
+    const label = this.getOptionsWithScroll()[idx]?.label;
+    return isScrollable && (label === scrollUpLabel || label === scrollDownLabel);
+  }
+
+  private onOptionHover(idx: integer): void {
+    if (this.blockInput || this.isScrollOption(idx)) {
+      return;
+    }
+    if (this.cursor !== idx) {
+      this.setCursor(idx);
+    }
+    if (this.config?.supportHover) {
+      this.config.options[idx + (this.scrollCursor - (this.scrollCursor ? 1 : 0))]?.onHover?.();
+    }
+  }
+
+  private onOptionClick(pointer: Phaser.Input.Pointer, idx: integer): void {
+    if (!isPrimaryPointer(pointer) || this.blockInput) {
+      return;
+    }
+    if (this.isScrollOption(idx)) {
+      // Step onto the arrow from the row next to it, so the list scrolls one row instead of wrapping around
+      const button = idx ? Button.DOWN : Button.UP;
+      this.cursor = idx ? idx - 1 : 1;
+      this.processInput(button);
+      return;
+    }
+    const highlighted = this.cursor === idx;
+    if (!highlighted) {
+      this.setCursor(idx);
+    }
+    if (this.mode === Mode.CONFIRM || clickConfirms(pointer, highlighted)) {
+      this.processInput(this.getUi().getMode() === Mode.AUTO_COMPLETE ? Button.SUBMIT : Button.ACTION);
     }
   }
 

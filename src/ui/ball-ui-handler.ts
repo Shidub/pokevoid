@@ -12,7 +12,7 @@ import {Button} from "#enums/buttons";
 import { CommandPhase } from "#app/phases/command-phase.js";
 import { UiTheme } from "#enums/ui-theme";
 import { PokemonBattleTooltipUtils } from "./pokemon-battle-tooltip-utils";
-import { isPrimaryPointer } from "./pointer-utils";
+import { clickConfirms, isPrimaryPointer } from "./pointer-utils";
 import { attachModalBackground, ModalBackgroundHandle } from "./modal-background-utils";
 
 interface BallDisplayEntry {
@@ -187,9 +187,11 @@ export default class BallUiHandler extends UiHandler {
       });
       zone.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
         if (!isPrimaryPointer(pointer)) return;
-        if (this.getCursor() !== idx) {
+        const highlighted = this.getCursor() === idx;
+        if (!highlighted) {
           this.setCursor(idx);
-        } else {
+        }
+        if (clickConfirms(pointer, highlighted)) {
           this.processInput(Button.ACTION);
         }
       });

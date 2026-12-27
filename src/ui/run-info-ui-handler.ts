@@ -25,7 +25,7 @@ import { PlayerPokemon } from "../field/pokemon";
 import Pokemon from "#app/field/pokemon.js";
 import { GameOverPhase } from "#app/phases/game-over-phase.js";
 import { ModifierTooltipUtils } from "./modifier-tooltip-utils";
-import { isPrimaryPointer } from "./pointer-utils";
+import { isPrimaryPointer, wireClickAsButton } from "./pointer-utils";
 import { adjustDuelmonIconScale } from "../data/pokemon-species";
 import { getCachedIconPalette } from "../utils/type-switcher-icon-recolor";
 enum RunInfoUiMode {
@@ -171,6 +171,7 @@ export default class RunInfoUiHandler extends UiHandler {
       const shinyButtonText = addTextObject(this.scene, 8, 0, i18next.t("runHistory:viewHallOfFame"), TextStyle.WINDOW, {fontSize:"65px"});
       const shinyButtonElement = new Phaser.GameObjects.Sprite(this.scene, 0, 4, "keyboard", "R.png");
       hallofFameInstructionContainer.add([shinyButtonText, shinyButtonElement]);
+      wireClickAsButton([shinyButtonText, shinyButtonElement], this, Button.CYCLE_SHINY);
 
       hallofFameInstructionContainer.setPosition(12, 25);
       this.runResultContainer.add(hallofFameInstructionContainer);

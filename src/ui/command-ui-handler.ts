@@ -11,7 +11,7 @@ import { ShopModifierSelectPhase } from "../phases/shop-modifier-select-phase";
 import { adjustDuelmonIconScale } from "#app/data/pokemon-species.js";
 import { PokemonBattleTooltipUtils } from "./pokemon-battle-tooltip-utils";
 import { attachModalBackground, ModalBackgroundHandle } from "./modal-background-utils";
-import { isPrimaryPointer } from "./pointer-utils";
+import { clickConfirms, isPrimaryPointer } from "./pointer-utils";
 import { TweakMetaMode, TWEAK_META_CYCLE, cycleMetaMode, tweakCopyToClipboard } from "./tweak/tweak-meta-types";
 import { TweakDropdownPanel } from "./tweak/tweak-dropdown-panel";
 import { DEBUG_YU_VISUAL_TUNING } from "../overrides";
@@ -442,9 +442,11 @@ export default class CommandUiHandler extends UiHandler {
         if ((this.scene as BattleScene).ui.getMode() !== Mode.COMMAND) return;
         if (!isPrimaryPointer(pointer)) return;
         this._suppressHoverCursor = false;
-        if (this.getCursor() !== index) {
+        const highlighted = this.getCursor() === index;
+        if (!highlighted) {
           this.setCursor(index);
-        } else {
+        }
+        if (clickConfirms(pointer, highlighted)) {
           this.processInput(Button.ACTION);
         }
       });
@@ -1017,9 +1019,11 @@ export default class CommandUiHandler extends UiHandler {
         if ((this.scene as BattleScene).ui.getMode() !== Mode.COMMAND) return;
         if (!isPrimaryPointer(pointer)) return;
         this._suppressHoverCursor = false;
-        if (this.getCursor() !== def.cursor) {
+        const highlighted = this.getCursor() === def.cursor;
+        if (!highlighted) {
           this.setCursor(def.cursor);
-        } else {
+        }
+        if (clickConfirms(pointer, highlighted)) {
           this.processInput(Button.ACTION);
         }
       });

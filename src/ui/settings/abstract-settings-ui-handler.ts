@@ -8,7 +8,7 @@ import {Button} from "#enums/buttons";
 import {InputsIcons} from "#app/ui/settings/abstract-control-settings-ui-handler.js";
 import NavigationMenu, {NavigationManager} from "#app/ui/settings/navigationMenu";
 import { Setting, SettingKeys, SettingType } from "#app/system/settings/settings";
-import { isPrimaryPointer } from "../pointer-utils";
+import { isPrimaryPointer, wireClickAsButton } from "../pointer-utils";
 import { attachModalBackground, ModalBackgroundHandle } from "../modal-background-utils";
 import { ModifierTooltipUtils } from "../modifier-tooltip-utils";
 import i18next from "i18next";
@@ -80,6 +80,7 @@ export default class AbstractSettingsUiHandler extends UiHandler {
     const cancelText = addTextObject(this.scene, 0, 0, i18next.t("settings:back"), TextStyle.SETTINGS_LABEL);
     cancelText.setOrigin(0, 0.15);
     cancelText.setPositionRelative(iconCancel, -cancelText.width/6-2, 0);
+    wireClickAsButton([iconCancel, cancelText], this, Button.CANCEL);
 
     this.optionsContainer = this.scene.add.container(0, 0);
 
@@ -168,6 +169,9 @@ export default class AbstractSettingsUiHandler extends UiHandler {
           const targetCursor = settingIdx - this.scrollCursor;
           this.setCursor(targetCursor);
           this.setOptionCursor(settingIdx, optIdx, true);
+          if (this.settings[settingIdx].activatable) {
+            this.activateSetting(this.settings[settingIdx]);
+          }
           this.getUi().playSelect();
         });
       }

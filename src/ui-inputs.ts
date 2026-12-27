@@ -108,7 +108,7 @@ export class UiInputs {
 
     let _lastClickProcessedAt: number = 0;
 
-    this.scene.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
+    this.scene.input.on("pointerdown", (pointer: Phaser.Input.Pointer, pressedObjects: Phaser.GameObjects.GameObject[] = []) => {
       if (this.scene.uiEditModeActive) {
         return;
       }
@@ -133,9 +133,15 @@ export class UiInputs {
           return;
         }
         const currentMode = this.scene.ui.getMode();
-        const hitObjects = this.scene.input.hitTestPointer(pointer);
-        if (!hitObjects || hitObjects.length === 0) {
-          if (currentMode === Mode.TITLE) {
+        // An object that was clicked may have closed its menu already, so also check what was there at press time
+        const hitObjects = [...pressedObjects, ...this.scene.input.hitTestPointer(pointer)];
+        // Icons that only show a tooltip must not stop a click from advancing the text
+        const isBlocked = currentMode === Mode.MESSAGE
+          ? hitObjects.some(o => !o.scene || o.listenerCount("pointerdown") > 0 || o.listenerCount("pointerup") > 0)
+          : hitObjects.length > 0;
+        if (!isBlocked) {
+          // Targets have to be clicked themselves, so a near miss doesn't attack the wrong one
+          if (currentMode === Mode.TITLE || currentMode === Mode.TARGET_SELECT) {
             return;
           }
           _lastClickProcessedAt = now;

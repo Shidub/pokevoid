@@ -13,7 +13,7 @@ import { RunEntry, SessionSaveData } from "../system/game-data";
 import { PlayerGender } from "#enums/player-gender";
 import { TrainerVariant } from "../field/trainer";
 import { SessionHistoryResult } from "../system/session-history";
-import { isPrimaryPointer } from "./pointer-utils";
+import { clickConfirms, isPrimaryPointer } from "./pointer-utils";
 import { loggedInUser } from "../account";
 import { GameMode } from "../game-mode";
 import { attachModalBackground, ModalBackgroundHandle } from "./modal-background-utils";
@@ -113,9 +113,11 @@ export default class RunHistoryUiHandler extends MessageUiHandler {
           if (!isPrimaryPointer(pointer)) return;
           const localCursor = slotIndex - this.scrollCursor;
           if (localCursor < 0 || localCursor > 2) return;
-          if (this.cursor !== localCursor) {
+          const highlighted = this.cursor === localCursor;
+          if (!highlighted) {
             this.setCursor(localCursor);
-          } else {
+          }
+          if (clickConfirms(pointer, highlighted)) {
             this.processInput(Button.ACTION);
           }
         });
