@@ -698,7 +698,7 @@ export class CommandPhase extends FieldPhase {
           this.scene.ui.setMode(Mode.COMMAND, this.fieldIndex);
         }, null, true);
       }
-      else if((debugDuelmonWild || this.scene.gameData.hasPermaModifierByType(PermaType.PERMA_RUN_ANYTHING_1)) && !cantRun) {
+      else if (!isSwitch && (debugDuelmonWild || this.scene.gameData.hasPermaModifierByType(PermaType.PERMA_RUN_ANYTHING_2)) && !cantRun) {
           this.scene.currentBattle.turnCommands[this.fieldIndex] = { command: Command.RUN };
           success = true;
       }

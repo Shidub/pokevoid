@@ -855,7 +855,7 @@ export const POKEMON_ALT_BUILDS: Record<PokemonAltBuildId, PokemonAltBuildDefini
       33: Moves.STONE_EDGE,
       35: Moves.IRON_HEAD,
       38: Moves.METEOR_BEAM,
-      40: Moves.SOFTBOILED,
+      40: Moves.SOFT_BOILED,
       43: Moves.HEAD_SMASH,
       45: Moves.COSMIC_POWER,
       48: Moves.ROCK_WRECKER,

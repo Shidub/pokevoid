@@ -27,7 +27,7 @@ export class AttemptRunPhase extends PokemonPhase {
     }
 
     let escapeChance: Utils.IntegerHolder;
-     if (this.scene.debugDuelmonWild || this.scene.gameData.hasPermaModifierByType(PermaType.PERMA_RUN_ANYTHING_1)) {
+     if (this.scene.debugDuelmonWild || this.scene.gameData.hasPermaModifierByType(PermaType.PERMA_RUN_ANYTHING_2)) {
       escapeChance = new Utils.IntegerHolder(1000);
     } else {
     const enemySpeed = enemyField.reduce((total: integer, enemyPokemon: Pokemon) => total + enemyPokemon.getStat(Stat.SPD), 0) / enemyField.length;
@@ -67,7 +67,7 @@ export class AttemptRunPhase extends PokemonPhase {
       } else {
         this.scene.pushPhase(new BattlePathPhase(this.scene));
       }
-      this.scene.gameData.reducePermaModifierByType([PermaType.PERMA_RUN_ANYTHING_1], this.scene);
+      this.scene.gameData.reducePermaModifierByType([PermaType.PERMA_RUN_ANYTHING_2], this.scene);
     } else {
       this.scene.queueMessage(i18next.t("battle:runAwayCannotEscape"), null, true, 500);
     }

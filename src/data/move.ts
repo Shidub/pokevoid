@@ -1302,7 +1302,14 @@ export enum MultiHitType {
   _10,
   BEAT_UP,
 
-  _4_TO_8
+  _4_TO_8,
+  _1,
+  _1_TO_3,
+  _1_TO_4,
+  _2_TO_3,
+  _2_TO_4,
+  _3_TO_4,
+  _3_TO_5
 }
 export class HealAttr extends MoveEffectAttr {
 
@@ -1642,6 +1649,20 @@ export class MultiHitAttr extends MoveAttr {
           return 5;
         }
       }
+      case MultiHitType._1:
+        return 1;
+      case MultiHitType._1_TO_3:
+        return this.rollHitCount(user, 1, 3);
+      case MultiHitType._1_TO_4:
+        return this.rollHitCount(user, 1, 4);
+      case MultiHitType._2_TO_3:
+        return this.rollHitCount(user, 2, 3);
+      case MultiHitType._2_TO_4:
+        return this.rollHitCount(user, 2, 4);
+      case MultiHitType._3_TO_4:
+        return this.rollHitCount(user, 3, 4);
+      case MultiHitType._3_TO_5:
+        return this.rollHitCount(user, 3, 5);
       case MultiHitType._2:
         return 2;
       case MultiHitType._3:
@@ -1673,6 +1694,13 @@ export class MultiHitAttr extends MoveAttr {
         }
       }
     }
+  }
+
+  /** Every hit count in the range is equally likely; abilities like Skill Link always give the maximum. */
+  private rollHitCount(user: Pokemon, min: integer, max: integer): integer {
+    const missedHits = new Utils.IntegerHolder(user.randSeedInt(max - min + 1));
+    applyAbAttrs(MaxMultiHitAbAttr, user, null, false, missedHits);
+    return max - missedHits.value;
   }
 
   setMultiHitType(newType: MultiHitType) {
@@ -3840,6 +3868,14 @@ export class DisableMoveAttr extends MoveEffectAttr {
 
   apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
     if (!super.apply(user, target, move, args)) {
+      return false;
+    }
+    return this.applyDisable(user, target, move);
+  }
+
+  /** Disables the target's last used move, unless one of its moves is disabled already. */
+  applyDisable(user: Pokemon, target: Pokemon, move: Move): boolean {
+    if (target.summonData.disabledMove) {
       return false;
     }
 

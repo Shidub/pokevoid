@@ -3457,13 +3457,51 @@ export class CoinFlipPowerAttr extends VariablePowerAttr {
   }
 }
 
-export class ConsumeBoostsBpAndHealAttr extends VariablePowerAttr {
-  private bpPerStage: integer;
+/** Removes all positive stat stages (drops are kept) and returns how many there were. */
+const spendStatBoosts = (user: Pokemon): integer => {
+  const battleStats = user.summonData.battleStats;
+  let stages = 0;
+  for (let s = 0; s < battleStats.length; s++) {
+    if (battleStats[s] > 0) {
+      stages += battleStats[s];
+      battleStats[s] = 0;
+    }
+  }
+  if (stages) {
+    user.updateInfo();
+  }
+  return stages;
+};
+
+/**
+ * Uses up the user's stat boosts once the attack has hit. This is separate from the attributes that add the power,
+ * because power is also worked out for previews and AI choices, and before the boosted attack stat is read.
+ */
+export class SpendStatBoostsAttr extends MoveEffectAttr {
   private healRatio: number;
-  constructor(bpPerStage: integer = 15, healRatio: number = 0.03) {
+
+  constructor(healRatio: number = 0) {
+    super(true, MoveEffectTrigger.HIT, false, true);
+    this.healRatio = healRatio;
+  }
+
+  apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
+    if (!super.apply(user, target, move, args)) {
+      return false;
+    }
+    const stages = spendStatBoosts(user);
+    if (stages && this.healRatio) {
+      user.scene.unshiftPhase(new PokemonHealPhase(user.scene, user.getBattlerIndex(), Utils.toDmgValue(user.getMaxHp() * this.healRatio * stages), "", true, true));
+    }
+    return stages > 0;
+  }
+}
+
+export class ConsumeBoostsBpAttr extends VariablePowerAttr {
+  private bpPerStage: integer;
+  constructor(bpPerStage: integer = 15) {
     super();
     this.bpPerStage = bpPerStage;
-    this.healRatio = healRatio;
   }
   apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
     let stages = 0;
@@ -3475,8 +3513,6 @@ export class ConsumeBoostsBpAndHealAttr extends VariablePowerAttr {
       return true;
     }
     (args[0] as Utils.NumberHolder).value += stages * this.bpPerStage;
-    user.resetStatStages();
-    user.scene.unshiftPhase(new PokemonHealPhase(user.scene, user.getBattlerIndex(), Utils.toDmgValue(user.getMaxHp() * this.healRatio * stages), "", true, true));
     return true;
   }
 }
@@ -3496,7 +3532,7 @@ export class ConsumeBoostsForHazardAttr extends MoveEffectAttr {
     let total = 0;
     for (let i = 0; i < 7; i++) total += Math.max(0, user.summonData.battleStats[i]);
     if (total < 3) return false;
-    user.resetStatStages();
+    spendStatBoosts(user);
     const side = target.isPlayer() ? ArenaTagSide.ENEMY : ArenaTagSide.PLAYER;
     user.scene.arena.addTag(ArenaTagType.STEALTH_ROCK, 0, move.id, user.id, side);
     user.scene.arena.addTag(ArenaTagType.TOXIC_SPIKES, 0, move.id, user.id, side);
@@ -5564,8 +5600,7 @@ export class RandomTerrainAttr extends MoveEffectAttr {
     if (!super.apply(user, target, move, args)) return false;
     const terrains = [TerrainType.GRASSY, TerrainType.ELECTRIC, TerrainType.PSYCHIC, TerrainType.MISTY];
     const t = terrains[user.randSeedInt(terrains.length)];
-    user.scene.arena.setTerrain(t, 5);
-    return true;
+    return user.scene.arena.trySetTerrain(t, true);
   }
 }
 
@@ -6572,7 +6607,6 @@ export class ConsumeBoostsForPowerAttr extends VariablePowerAttr {
       bp = Math.min(bp, this.maxStagesOrCapBp);
     }
     (args[0] as Utils.NumberHolder).value += bp;
-    user.resetStatStages();
     return true;
   }
 }
@@ -6896,12 +6930,20 @@ export class GatedSuppressAbilitiesAttr extends SuppressAbilitiesAttr {
     return true;
   }
 }
+/** For attacks, Disable is a bonus effect: the attack must still work when there is nothing to disable. */
+const disableOnlyBlocksStatusMoves = (canDisable: MoveConditionFunc): MoveConditionFunc =>
+  (user, target, move) => move.category !== MoveCategory.STATUS || canDisable(user, target, move);
+
 export class ChanceDisableMoveAttr extends DisableMoveAttr {
   private effectChance: integer;
 
   constructor(effectChance: integer = 100) {
     super();
     this.effectChance = effectChance;
+  }
+
+  getCondition(): MoveConditionFunc {
+    return disableOnlyBlocksStatusMoves(super.getCondition());
   }
 
   apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
@@ -6943,6 +6985,10 @@ export class ConditionalDisableMoveAttr extends DisableMoveAttr {
     if (hasBareDisableMoveAttr(move)) {
       setSecondaryTier(user, "disable", this.gate(user, target, move));
     }
+  }
+
+  getCondition(): MoveConditionFunc {
+    return disableOnlyBlocksStatusMoves(super.getCondition());
   }
 
   apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
@@ -6991,6 +7037,10 @@ export class GatedDisableMoveAttr extends DisableMoveAttr {
   constructor(gate: YuGateFunc) {
     super();
     this.gate = gate;
+  }
+
+  getCondition(): MoveConditionFunc {
+    return disableOnlyBlocksStatusMoves(super.getCondition());
   }
 
   apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
