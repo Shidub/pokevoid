@@ -10,6 +10,7 @@
     "submit": "Submit",
     "cancel": "Cancel",
     "invalidConsoleCode": "Invalid console code",
+    "battleOnlyCode": "Use this code in battle",
     "consoleCodeAlreadyUsed": "Console code already used",
     "consoleCodeAccepted": "Console code accepted",
     "toggleInfo": "to open on TITLE or BATTLE screens!",

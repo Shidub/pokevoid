@@ -12,6 +12,7 @@ import {PermaRunQuestModifier, PersistentModifier} from "#app/modifier/modifier"
 import * as Utils from "../utils";
 import {Button} from "#enums/buttons";
 import {QuestState, QuestUnlockables} from "#app/system/game-data";
+import { CHEAT_CODES, CheatCode, canUseCheatCode } from "#app/system/cheat-codes";
 import { attachModalBackground, ModalBackgroundHandle } from "./modal-background-utils";
 
 const DEBUG_UI = false;
@@ -182,6 +183,10 @@ export default class ConsoleFormUiHandler extends FormModalUiHandler {
             });
         }
 
+        this.errorMessage.setOrigin(0.5, 0.5);
+        this.errorMessage.setFontSize(46);
+        this.errorMessage.setPosition(this.getWidth() / 2, 5);
+
         this.bountyButtonContainers = [];
         this.activeBountyCount = 0;
         this.currentBountyIndex = 0;
@@ -338,10 +343,14 @@ export default class ConsoleFormUiHandler extends FormModalUiHandler {
                 const consoleCode = this.inputs[0]?.text || '';
 
                 if (!consoleCode || consoleCode.length !== 6) {
-                    this.scene.ui.setOverlayMode(Mode.SMITTY_CONSOLE, Object.assign(config, {
-                        errorMessage: "invalid_code"
-                    }));
+                    this.showCodeMessage(this.getReadableErrorMessage("invalid_code"), false);
                     this.scene.ui.playError();
+                    return;
+                }
+
+                const cheat = CHEAT_CODES[consoleCode];
+                if (cheat) {
+                    this.useCheatCode(cheat);
                     return;
                 }
 
@@ -350,9 +359,7 @@ export default class ConsoleFormUiHandler extends FormModalUiHandler {
                     QUEST_CONSOLE_CODES[consoleCode]?.();
 
                 if (!questModifierGenerator) {
-                    this.scene.ui.setOverlayMode(Mode.SMITTY_CONSOLE, Object.assign(config, {
-                        errorMessage: "invalid_code"
-                    }));
+                    this.showCodeMessage(this.getReadableErrorMessage("invalid_code"), false);
                     this.scene.ui.playError();
                     return;
                 }
@@ -427,6 +434,8 @@ export default class ConsoleFormUiHandler extends FormModalUiHandler {
                 }
             };
 
+            this.focusInputWhenReady();
+
             this.updateActiveBounties();
             this.updateActiveQuests();
 
@@ -477,6 +486,54 @@ export default class ConsoleFormUiHandler extends FormModalUiHandler {
         }
 
         return false;
+    }
+
+    private useCheatCode(cheat: CheatCode): void {
+        const scene = this.scene as BattleScene;
+        if (!canUseCheatCode(scene, cheat)) {
+            this.showCodeMessage(i18next.t("questUi:console.battleOnlyCode"), false);
+            scene.ui.playError();
+            return;
+        }
+
+        cheat.apply(scene);
+        scene.playSound("se/buy");
+        if (!cheat.battleOnly) {
+            scene.gameData.localSaveSystemOnly(scene);
+        }
+
+        if (cheat.afterClose) {
+            scene.ui.revertMode().then(() => cheat.afterClose!(scene));
+        } else {
+            this.showCodeMessage(cheat.message, true);
+        }
+    }
+
+    private showCodeMessage(message: string, success: boolean): void {
+        const style = success ? TextStyle.SUMMARY_GREEN : TextStyle.SUMMARY_PINK;
+        this.errorMessage.setColor(this.getTextColor(style));
+        this.errorMessage.setShadowColor(this.getTextColor(style, true));
+        this.errorMessage.setText(message);
+        this.errorMessage.setVisible(true);
+        this.inputs[0].setText("");
+        this.inputs[0].setFocus();
+    }
+
+    /**
+     * The browser ignores focus until the text box is on screen, and at high game speeds
+     * the opening animation ends before that, so keep trying for a moment.
+     */
+    private focusInputWhenReady(attempts: number = 10): void {
+        setTimeout(() => {
+            const node = this.inputs[0]?.node;
+            if (!this.active || !node || this.scene.ui.getMode() !== Mode.SMITTY_CONSOLE || document.activeElement === node) {
+                return;
+            }
+            this.inputs[0].setFocus();
+            if (attempts > 1) {
+                this.focusInputWhenReady(attempts - 1);
+            }
+        }, 150);
     }
 
     clear(): void {
