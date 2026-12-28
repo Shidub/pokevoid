@@ -39,6 +39,8 @@ canvas {
 
 #app > div:first-child {
   transform-origin: top !important;
+  /* Same as canvas above: Phaser's centering margin would push text boxes out of place */
+  margin: 0 !important;
 }
 
 #touchControls:not(.visible) {

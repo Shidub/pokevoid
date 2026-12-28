@@ -17,6 +17,8 @@ import { attachModalBackground, ModalBackgroundHandle } from "./modal-background
 
 const DEBUG_UI = false;
 
+const BUTTON_HEIGHT = 14;
+
 function logGameObject(obj: any, depth: number = 0): any {
     if (!obj) return null;
     const indent = '  '.repeat(depth);
@@ -114,8 +116,8 @@ export default class ConsoleFormUiHandler extends FormModalUiHandler {
 
     protected getInputConfig(field: string): InputText.IConfig {
         return {
-            fontSize: '64px',
-            fontFamily: 'Arial',
+            fontSize: '80px',
+            fontFamily: 'emerald',
             color: 'white',
             backgroundColor: 'transparent',
             width: this.getWidth() - 20,
@@ -153,15 +155,28 @@ export default class ConsoleFormUiHandler extends FormModalUiHandler {
             const buttonLabel = container.list[1] as Phaser.GameObjects.Text;
             if (buttonLabel && buttonLabel.setFontSize) {
                 buttonLabel.setFontSize(46);
-                const newWidth = buttonLabel.displayWidth + 16;
-                const newHeight = Math.ceil(buttonLabel.displayHeight) + 8;
-                if (buttonBg && buttonBg.setSize) {
-                    buttonBg.setSize(newWidth, newHeight);
+                const newWidth = Math.max(Math.ceil(buttonLabel.displayWidth) + 8, 30);
+                // Window graphics cannot be made this short, so draw it double size and shrink it.
+                buttonBg.setSize(newWidth * 2, BUTTON_HEIGHT * 2);
+                buttonBg.setScale(0.5);
+                buttonLabel.setY(BUTTON_HEIGHT / 2);
+                // The clickable area does not follow setSize by itself.
+                (buttonBg.input?.hitArea as Phaser.Geom.Rectangle)?.setTo(0, 0, newWidth * 2, BUTTON_HEIGHT * 2);
+                if (buttonBg.input) {
+                    buttonBg.input.cursor = "pointer";
                 }
-                buttonLabel.setY(newHeight / 2);
+                buttonBg.on("pointerover", () => {
+                    this.deselectCurrentContainer();
+                    this.activeContainer = "console";
+                    this.currentConsoleButtonIndex = index;
+                    this.highlightConsoleButton(index);
+                });
             }
-            container.y += 3;
         });
+
+        // Keep the text box inside its frame, so it does not cover the buttons.
+        this.inputs[0]?.resize(432, 84);
+        this.inputs[0]?.setPosition(4, 1);
 
         if (DEBUG_UI) {
             console.log("Modal Container Hierarchy:", logGameObject(this.modalContainer));
@@ -414,7 +429,9 @@ export default class ConsoleFormUiHandler extends FormModalUiHandler {
                                 () => {
                                     this.scene.ui.revertMode();
                                     if (this.inputs[0]) {
+                                        this.inputs[0].setText("");
                                         this.inputs[0].setVisible(true);
+                                        this.focusInputWhenReady();
                                     }
                                 }
                             ]
@@ -434,7 +451,9 @@ export default class ConsoleFormUiHandler extends FormModalUiHandler {
                 }
             };
 
+            this.inputs[0]?.setText("");
             this.focusInputWhenReady();
+            this.listenForClose();
 
             this.updateActiveBounties();
             this.updateActiveQuests();
@@ -486,6 +505,64 @@ export default class ConsoleFormUiHandler extends FormModalUiHandler {
         }
 
         return false;
+    }
+
+    private close(): void {
+        if (this.active && this.cancelAction) {
+            (this.scene as BattleScene).ui.playSelect();
+            this.cancelAction();
+        }
+    }
+
+    /** The text box swallows all keys, so closing and submitting from the keyboard is handled here. */
+    private listenForClose(): void {
+        this.stopListeningForClose();
+        document.addEventListener("keydown", this.onKeyDown, true);
+        this.scene.input.on("pointerdown", this.onPointerDown);
+    }
+
+    private stopListeningForClose(): void {
+        document.removeEventListener("keydown", this.onKeyDown, true);
+        this.scene.input.off("pointerdown", this.onPointerDown);
+    }
+
+    private onKeyDown = (event: KeyboardEvent): void => {
+        if (!this.active || this.scene.ui.getMode() !== Mode.SMITTY_CONSOLE) {
+            return;
+        }
+        const typing = document.activeElement === this.inputs[0]?.node;
+        const wantsClose = event.key === "Escape"
+            || (event.key === "Backspace" && !event.repeat && (!typing || !this.inputs[0].text));
+        const wantsSubmit = event.key === "Enter" && typing;
+        if (!wantsClose && !wantsSubmit) {
+            return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.repeat) {
+            return;
+        }
+        if (wantsClose) {
+            this.close();
+        } else {
+            this.submitAction?.();
+        }
+    };
+
+    /** Clicking the dark area around the panels closes the console. */
+    private onPointerDown = (pointer: Phaser.Input.Pointer): void => {
+        if (!this.active || this.scene.ui.getMode() !== Mode.SMITTY_CONSOLE) {
+            return;
+        }
+        const panels = [this.modalBg, this.bountyListBgRef, this.questListBgRef];
+        if (!panels.some(panel => panel?.getBounds().contains(pointer.x, pointer.y))) {
+            this.close();
+        }
+    };
+
+    updateContainer(config?: ModalConfig): void {
+        super.updateContainer(config);
+        this.buttonContainers.forEach(container => container.setY(33));
     }
 
     private useCheatCode(cheat: CheatCode): void {
@@ -551,6 +628,9 @@ export default class ConsoleFormUiHandler extends FormModalUiHandler {
                 questList: logGameObject(this.questListContainer)
             });
         }
+
+        this.stopListeningForClose();
+        this.inputs[0]?.setBlur();
 
         this.deselectCurrentContainer();
         this.currentBountyIndex = -1;
@@ -1138,7 +1218,7 @@ export default class ConsoleFormUiHandler extends FormModalUiHandler {
     private unhighlightConsoleButton(index: number): void {
         if (index >= 0 && index < this.buttonBgs.length) {
             const buttonBg = this.buttonBgs[index];
-            buttonBg.setTint(0x666666);
+            buttonBg.clearTint();
         }
     }
 
