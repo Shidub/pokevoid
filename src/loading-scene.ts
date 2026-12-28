@@ -34,6 +34,9 @@ import { loggedInUser } from "#app/account.js";
 import { playCondenseTrailTransition, CondenseTrailHandle, getEffectCount } from "./field/condense-trail-transition";
 import type BattleScene from "./battle-scene";
 
+/** Volume of the voice clip played with the startup logo: 0 = silent, 1 = full (originally 0.2). */
+const INTRO_LOGO_VOLUME = 0;
+
 export class LoadingScene extends SceneBase {
   public static readonly KEY = "loading";
 
@@ -700,7 +703,7 @@ export class LoadingScene extends SceneBase {
       if (!introSoundPlayed) {
         try {
           if (this.cache.audio.exists('voice/logoSmittyNugget')) {
-            this.sound.play('voice/logoSmittyNugget', { loop: false, mute: false, volume: .2 });
+            this.sound.play('voice/logoSmittyNugget', { loop: false, mute: false, volume: INTRO_LOGO_VOLUME });
             introSoundPlayed = true;
           }
         } catch (error) {
@@ -735,7 +738,7 @@ export class LoadingScene extends SceneBase {
             const soundConfig = {
               loop: false,
               mute: false,
-              volume: .2
+              volume: INTRO_LOGO_VOLUME
             };
 
             if (this.cache.audio.exists('voice/logoSmittyNugget')) {
